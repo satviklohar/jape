@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jape — the private browser for focused work</title>
+  <meta name="description" content="Jape is a private, Chromium-based browser for work: Spaces and separate identities for every client, ad and tracker blocking on by default, split view, Peek, Reader, screenshots, focus sessions and built-in workspaces.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <!-- Open Graph / Twitter. og:image must be an absolute URL once the site has a domain: replace "og.png" with "https://YOUR-DOMAIN/og.png". -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jape">
+  <meta property="og:title" content="Jape — the private browser for focused work">
+  <meta property="og:description" content="Spaces and identities for every client, ad and tracker blocking on by default, and the tools you'd otherwise install extensions for. Built on Chromium.">
+  <meta property="og:image" content="og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Jape browser's start page">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jape — the private browser for focused work">
+  <meta name="twitter:description" content="Spaces, identities, ad and tracker blocking and built-in tools. Built on Chromium.">
+  <meta name="twitter:image" content="og.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="main.js" defer></script>
+</head>
+<body data-page="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76a4.24 4.24 0 0 0-3.58 2.18c-1.53 2.65-.39 6.57 1.1 8.72.73 1.05 1.6 2.23 2.73 2.19 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.12a9.4 9.4 0 0 0 1.2-2.47 3.83 3.83 0 0 1-2.3-3.48ZM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.55 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.96-.49 2.57-1.23Z"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.1 10.4 4v7.2H3V5.1Zm8.4-1.24L21 2.5v8.7h-9.6V3.86ZM3 12.8h7.4V20L3 18.9v-6.1Zm8.4 0H21v8.7l-9.6-1.36V12.8Z"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48 19.4 6.4a.5.5 0 1 0-.86-.5l-1.84 3.17A11.3 11.3 0 0 0 12 8.1c-1.7 0-3.3.36-4.7.97L5.46 5.9a.5.5 0 1 0-.86.5l1.8 3.08A10.6 10.6 0 0 0 1 18h22a10.6 10.6 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-chromium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.4M9 13.8 4.8 6.4M15 13.8l-4.2 7.2"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.3-2.3 3.5M6.6 6.6C4.6 7.9 3.1 9.9 2.5 12c1 2.5 4.5 7 9.5 7 1.9 0 3.6-.6 5-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6ZM10 19.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-file-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M12 11v3.5M12 17.5h.01"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8v4.5M12 15.5h.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7v10l-8 4.2L4 17V7l8-4.2Z"/><path d="M4 7l8 4.2L20 7M12 11.2V21"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-pip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><rect x="12" y="11.5" width="6.5" height="5" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z" fill="currentColor"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M12 13V7.5M9.5 10 12 7.5l2.5 2.5"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0-4-4m4 4 4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v11l-5 5H5V4Z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.7l5.9-.9L12 3.5Z"/></symbol>
+    <symbol id="i-tabs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 7V5.5A2.5 2.5 0 0 1 9.5 3H18.5A2.5 2.5 0 0 1 21 5.5v9a2.5 2.5 0 0 1-2.5 2.5H17"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-3.5-6 3.5v-17Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./" aria-label="Jape home"><img src="assets/img/logo.svg" alt="" width="28" height="28">Jape</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg class="i-open" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i-close" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#workspaces">Workspaces</a>
+      <a href="#android">Android</a>
+      <a class="btn btn-primary" href="download.html">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero-copy">
+      <p class="pill"><span class="dot" aria-hidden="true"></span>A professional browser, built on Chromium</p>
+      <h1 id="hero-title">The browser that keeps your work <span class="grad">in its place.</span></h1>
+      <p class="hero-lede">Jape is a private, Chromium-based browser for people who work on the web: Spaces and separate identities for every client, ad and tracker blocking on by default, and the tools you'd otherwise need a dozen extensions for.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="download.html" data-dl="primary"><svg aria-hidden="true"><use href="#i-download"/></svg><span class="dl-label">Download Jape</span></a>
+        <a class="btn btn-secondary btn-lg" href="download.html" data-dl="others">Other platforms</a>
+      </div>
+      <p class="hero-meta" data-dl="meta" aria-live="polite"></p>
+      <div class="install-sheet" data-install-sheet hidden tabindex="-1"></div>
+    </div>
+
+    <div class="hero-stage">
+      <div class="hero-tilt">
+        <div class="hero-rise">
+          <figure class="window mac hero-window">
+            <span class="tl" aria-hidden="true"><i></i><i></i><i></i></span>
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/hero-dark-1280.webp 1280w, assets/shots/hero-dark-2400.webp 2400w" sizes="(min-width: 1264px) 1200px, calc(100vw - 48px)">
+              <img src="assets/shots/hero-light-1280.webp" srcset="assets/shots/hero-light-1280.webp 1280w, assets/shots/hero-light-2400.webp 2400w" sizes="(min-width: 1264px) 1200px, calc(100vw - 48px)" width="1280" height="800" alt="Jape's start page: a sidebar with Home, Projects, Business, Developer, Security and AI Assistant, a search box, quick links and recent pages." fetchpriority="high">
+            </picture>
+          </figure>
+          <figure class="frame hero-window-m">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/hero-m-dark-760.webp 760w, assets/shots/hero-m-dark-1520.webp 1520w" sizes="calc(100vw - 32px)">
+              <img src="assets/shots/hero-m-light-760.webp" srcset="assets/shots/hero-m-light-760.webp 760w, assets/shots/hero-m-light-1520.webp 1520w" sizes="calc(100vw - 32px)" width="760" height="590" alt="Jape's start page: a search box, quick links to popular sites and recent pages.">
+            </picture>
+          </figure>
+        </div>
+      </div>
+      <div class="float f-tools" aria-hidden="true">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/shots/tools-dark-400.webp 400w, assets/shots/tools-dark-540.webp 540w" sizes="216px">
+          <img src="assets/shots/tools-light-400.webp" srcset="assets/shots/tools-light-400.webp 400w, assets/shots/tools-light-540.webp 540w" sizes="216px" width="400" height="687" alt="" loading="lazy">
+        </picture>
+      </div>
+      <div class="float f-private" aria-hidden="true">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/shots/private-dark-800.webp 800w, assets/shots/private-dark-1440.webp 1440w" sizes="360px">
+          <img src="assets/shots/private-light-800.webp" srcset="assets/shots/private-light-800.webp 800w, assets/shots/private-light-1440.webp 1440w" sizes="360px" width="800" height="500" alt="" loading="lazy">
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRINCIPLES ================= -->
+<section class="section tight" aria-label="What Jape stands for">
+  <div class="container">
+    <ul class="principles">
+      <li class="reveal" style="--i:0"><svg class="icon" aria-hidden="true"><use href="#i-chromium"/></svg><strong>Chromium inside</strong><span>Sites work the way they do in Chrome, each one sandboxed and site-isolated.</span></li>
+      <li class="reveal" style="--i:1"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><strong>Blocks ads &amp; trackers</strong><span>On from the first launch, in every identity and private tab.</span></li>
+      <li class="reveal" style="--i:2"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><strong>HTTPS-Only</strong><span>Insecure connections get a clear warning before anything loads.</span></li>
+      <li class="reveal" style="--i:3"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"/></svg><strong>No analytics</strong><span>No telemetry, no ads. Your data stays on your computer.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= ORGANISE (scrollytelling) ================= -->
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Organise</p>
+      <h2 class="section-title" id="features-title">Every client, project and life, kept apart in one window.</h2>
+      <p class="section-lede">Spaces, identities and a handful of precise tools make Jape feel calm, even with forty tabs open.</p>
+    </div>
+
+    <div class="story" data-story>
+      <div class="steps">
+        <article class="step" data-step>
+          <p class="step-num">01 — Spaces</p>
+          <h3>A separate set of tabs for each part of your day.</h3>
+          <p>Work, Personal, Client A: each Space has its own tabs and colour, and can be linked to an identity so new tabs open signed in to the right accounts.</p>
+          <p class="keys"><span><kbd>⌃</kbd> <kbd>1</kbd>–<kbd>9</kbd> jump to a Space</span><span><kbd>⌃</kbd> <kbd>←</kbd> <kbd>→</kbd> next / previous</span></p>
+          <figure class="window mac">
+            <span class="tl" aria-hidden="true"><i></i><i></i><i></i></span>
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/spaces-dark-960.webp 960w, assets/shots/spaces-dark-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/spaces-light-960.webp" srcset="assets/shots/spaces-light-960.webp 960w, assets/shots/spaces-light-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="Editing a Space called Client work in Jape's sidebar: a name, a colour and a linked identity.">
+            </picture>
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">02 — Identities</p>
+          <h3>Separate logins for Work, Personal and every client.</h3>
+          <p>Each identity is its own Chromium session with its own cookies, logins and site data, so you can be signed in to two Google or Slack accounts side by side without them ever mixing.</p>
+          <figure class="window">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/identities-dark-960.webp 960w, assets/shots/identities-dark-1280.webp 1280w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/identities-light-960.webp" srcset="assets/shots/identities-light-960.webp 960w, assets/shots/identities-light-1280.webp 1280w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="The identity menu at the bottom of the sidebar: open new tabs as Personal or Client A, a new private tab, or manage identities.">
+            </picture>
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">03 — Split view</p>
+          <h3>Two pages, side by side.</h3>
+          <p>Compare a brief with a draft, or docs with your code. Click a side to focus it.</p>
+          <p class="keys"><span><kbd>⌘</kbd> <kbd>\</kbd> split view</span></p>
+          <figure class="window mac">
+            <span class="tl" aria-hidden="true"><i></i><i></i><i></i></span>
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/split-dark-960.webp 960w, assets/shots/split-dark-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/split-light-960.webp" srcset="assets/shots/split-light-960.webp 960w, assets/shots/split-light-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="Two web pages open side by side in Jape's split view.">
+            </picture>
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">04 — Peek</p>
+          <h3>Look before you leave the page.</h3>
+          <p>Shift-click any link to preview it in a floating window. Open it as a tab only if it's worth it.</p>
+          <p class="keys"><span><kbd>⇧</kbd> + click a link</span></p>
+          <figure class="window mac">
+            <span class="tl" aria-hidden="true"><i></i><i></i><i></i></span>
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/peek-dark-960.webp 960w, assets/shots/peek-dark-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/peek-light-960.webp" srcset="assets/shots/peek-light-960.webp 960w, assets/shots/peek-light-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="A linked page previewed in a Peek window floating over the current page.">
+            </picture>
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">05 — Reader</p>
+          <h3>Just the article.</h3>
+          <p>Reader view strips a page down to clean, comfortable text, with controls for size, font, width and theme.</p>
+          <p class="keys"><span><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>R</kbd> reader view</span></p>
+          <figure class="window mac">
+            <span class="tl" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img src="assets/shots/reader-light-960.webp" srcset="assets/shots/reader-light-960.webp 960w, assets/shots/reader-light-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="An article in Jape's Reader view, with text size, font, width and colour controls at the top.">
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">06 — Screenshot &amp; annotate</p>
+          <h3>Capture it, mark it up, send it.</h3>
+          <p>Grab the visible area or the whole page, then add boxes, arrows and text, or redact anything private. Copy it or save it.</p>
+          <p class="keys"><span><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd> screenshot</span><span><kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>S</kbd> full page</span></p>
+          <figure class="window mac">
+            <span class="tl" aria-hidden="true"><i></i><i></i><i></i></span>
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/screenshot-dark-960.webp 960w, assets/shots/screenshot-dark-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/screenshot-light-960.webp" srcset="assets/shots/screenshot-light-960.webp 960w, assets/shots/screenshot-light-1760.webp 1760w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="Jape's screenshot editor with drawing, arrow, text and redact tools, colours, Copy and Save.">
+            </picture>
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">07 — Focus sessions</p>
+          <h3>A timer that actually keeps you off Reddit.</h3>
+          <p>Pick 25, 50 or 90 minutes and the sites to block. Jape blocks them in every tab, identity and private window until the timer ends.</p>
+          <figure class="window">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/focus-dark-960.webp 960w, assets/shots/focus-dark-1600.webp 1600w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/focus-light-960.webp" srcset="assets/shots/focus-light-960.webp 960w, assets/shots/focus-light-1600.webp 1600w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="The Start a focus session dialog: 25, 50 or 90 minutes or custom, and youtube.com, reddit.com and x.com in the list of sites to block.">
+            </picture>
+          </figure>
+        </article>
+
+        <article class="step" data-step>
+          <p class="step-num">08 — Web panels</p>
+          <h3>Chat and calendar in a drawer, not a tab.</h3>
+          <p>Keep WhatsApp, Slack, Google Calendar, ChatGPT, Claude or any site in a side drawer that stays signed in and out of the way.</p>
+          <p class="keys"><span><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>P</kbd> web panels</span></p>
+          <figure class="window">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="assets/shots/panels-dark-960.webp 960w, assets/shots/panels-dark-1600.webp 1600w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)">
+              <img src="assets/shots/panels-light-960.webp" srcset="assets/shots/panels-light-960.webp 960w, assets/shots/panels-light-1600.webp 1600w" sizes="(min-width: 1024px) 680px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="Adding a web panel: suggestions for WhatsApp, Slack, Google Calendar, Gmail, ChatGPT, Claude, Notion and Spotify, or any address.">
+            </picture>
+          </figure>
+        </article>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="stage-frame" data-stage></div>
+        <div class="stage-dots" data-stage-dots></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRIVACY & SECURITY ================= -->
+<section class="section alt" id="privacy" aria-labelledby="privacy-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Private by default</p>
+      <h2 class="section-title" id="privacy-title">Protection that's on before you go looking for it.</h2>
+      <p class="section-lede">Jape ships with the safer settings switched on, explains what it's doing in plain language, and keeps your browsing data on your computer.</p>
+    </div>
+
+    <div class="bento three">
+      <article class="card span-2 split reveal">
+        <div>
+          <span class="tag">On by default</span>
+          <h3>Ad &amp; tracker blocking</h3>
+          <p>Ghostery's open-source engine, using the EasyList, EasyPrivacy and uBlock Origin filter lists, blocks ads and trackers in every identity and private tab. Click the padlock to see the trackers blocked on each site.</p>
+        </div>
+        <div class="shot depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/settings-dark-480.webp 480w, assets/shots/settings-dark-756.webp 756w" sizes="(min-width: 1024px) 380px, (min-width: 720px) 45vw, calc(100vw - 86px)">
+            <img src="assets/shots/settings-light-480.webp" srcset="assets/shots/settings-light-480.webp 480w, assets/shots/settings-light-756.webp 756w" sizes="(min-width: 1024px) 380px, (min-width: 720px) 45vw, calc(100vw - 86px)" width="480" height="921" loading="lazy" alt="Jape's settings panel: Block ads and trackers switched on, sleep inactive tabs, reopen tabs on launch, and identities.">
+          </picture>
+        </div>
+      </article>
+
+      <article class="card reveal" style="--i:1">
+        <span class="tag">On by default</span>
+        <h3>HTTPS-Only</h3>
+        <p>Jape loads sites over HTTPS and warns you before opening an insecure page, with per-site exceptions. Certificate errors are explained in plain language, and there's no "proceed anyway" for them.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="tag">On by default</span>
+        <h3>Cookies &amp; Global Privacy Control</h3>
+        <p>Third-party cookies are blocked, and every request carries the Global Privacy Control signal asking sites not to sell or share your data. You can also clear browsing data every time you quit.</p>
+      </article>
+
+      <article class="card span-2 split reveal" style="--i:1">
+        <div>
+          <h3>Private tabs that tell you the truth</h3>
+          <p>A private tab runs in its own in-memory session: no history, no saved tabs, no saved passwords, and everything is wiped when the last private tab closes. The page also says plainly who can still see what you do.</p>
+          <p class="keys" style="margin-top:14px;color:var(--muted);font-size:14px"><kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>N</kbd> new private tab</p>
+        </div>
+        <div class="shot depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/private-dark-800.webp 800w, assets/shots/private-dark-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 720px) 45vw, calc(100vw - 86px)">
+            <img src="assets/shots/private-light-800.webp" srcset="assets/shots/private-light-800.webp 800w, assets/shots/private-light-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 720px) 45vw, calc(100vw - 86px)" width="800" height="500" loading="lazy" alt="The private tab start page: You're browsing privately, what Jape won't save and what is still visible to websites and your network.">
+          </picture>
+        </div>
+      </article>
+
+      <article class="card span-2 split reveal">
+        <div>
+          <h3>Passwords, with a checkup</h3>
+          <p>Jape offers to save a login after you sign in, and fills it only on the exact site it belongs to, never in embedded frames or private tabs. Passwords are encrypted with your system keychain. Checkup flags weak, reused and leaked passwords.</p>
+          <p>The leak check uses Have I Been Pwned's k-anonymity range API: only the first 5 characters of each password's hash leave your computer.</p>
+        </div>
+        <div class="shot depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/passwords-dark-960.webp 960w, assets/shots/passwords-dark-1600.webp 1600w" sizes="(min-width: 1024px) 420px, (min-width: 720px) 45vw, calc(100vw - 86px)">
+            <img src="assets/shots/passwords-light-960.webp" srcset="assets/shots/passwords-light-960.webp 960w, assets/shots/passwords-light-1600.webp 1600w" sizes="(min-width: 1024px) 420px, (min-width: 720px) 45vw, calc(100vw - 86px)" width="960" height="655" loading="lazy" alt="The Passwords workspace: saved passwords, import from Chrome, and a note explaining how passwords are protected.">
+          </picture>
+        </div>
+      </article>
+
+      <article class="card reveal" style="--i:1">
+        <h3>Security Center</h3>
+        <p>One place for site permissions, HTTPS-Only, phishing and malware protection, download warnings, cookies and Password Checkup.</p>
+      </article>
+    </div>
+
+    <div class="mini-grid reveal">
+      <div><h4><svg aria-hidden="true"><use href="#i-bell"/></svg>Site permissions</h4><p>Sites must ask for your camera, mic, location, notifications or screen. USB, HID and serial devices are always refused.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-file-warn"/></svg>Download warnings</h4><p>Apps, installers and scripts are paused until you choose to keep them.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-fish"/></svg>Phishing &amp; malware</h4><p>Optional Google Safe Browsing checks, using a free API key of your own. Off until you turn it on.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-box"/></svg>Sandboxed by design</h4><p>Pages never get access to your computer or to Jape itself. The packaged app is hardened with Electron fuses.</p></div>
+    </div>
+    <p class="reveal" style="margin-top:28px"><a class="link-arrow" href="privacy.html">Read the privacy policy <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<!-- ================= EVERYDAY TOOLS ================= -->
+<section class="section" id="tools" aria-labelledby="tools-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Everyday power</p>
+      <h2 class="section-title" id="tools-title">The extensions you'd install anyway, built in.</h2>
+      <p class="section-lede">Fast keyboard control, a real downloads manager and a toolbox for the page you're on.</p>
+    </div>
+
+    <div class="bento three">
+      <article class="card span-2 reveal">
+        <h3>Command bar</h3>
+        <p>Press <kbd>⌘</kbd> <kbd>K</kbd> to search your tabs, history and bookmarks, run a command, or do a quick sum.</p>
+        <div class="shot bleed depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/palette-dark-720.webp 720w, assets/shots/palette-dark-1360.webp 1360w" sizes="(min-width: 1024px) 760px, calc(100vw - 60px)">
+            <img src="assets/shots/palette-light-720.webp" srcset="assets/shots/palette-light-720.webp 720w, assets/shots/palette-light-1360.webp 1360w" sizes="(min-width: 1024px) 760px, calc(100vw - 60px)" width="720" height="614" loading="lazy" alt="The command bar searching for exam: search Google, switch to an open tab, bookmarks and history.">
+          </picture>
+        </div>
+      </article>
+      <article class="card row-2 reveal" style="--i:1">
+        <h3>Tools menu</h3>
+        <p>Reader, screenshots, page notes, picture in picture, send to phone, web panels, focus and split view, one click away.</p>
+        <div class="shot depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/tools-dark-400.webp 400w, assets/shots/tools-dark-540.webp 540w" sizes="(min-width: 1024px) 330px, (min-width: 720px) 40vw, calc(100vw - 86px)">
+            <img src="assets/shots/tools-light-400.webp" srcset="assets/shots/tools-light-400.webp 400w, assets/shots/tools-light-540.webp 540w" sizes="(min-width: 1024px) 330px, (min-width: 720px) 40vw, calc(100vw - 86px)" width="400" height="687" loading="lazy" alt="The Tools menu: Reader view, Screenshot, Full-page screenshot, Page notes, Picture in picture, Send to phone, Web panels, Focus session, Split view, Focus mode and Performance, with keyboard shortcuts.">
+          </picture>
+        </div>
+      </article>
+      <article class="card reveal">
+        <h3>Downloads manager</h3>
+        <p>Speed and time left, pause and resume, retry, search and filters, drag files out, and progress in the Dock.</p>
+        <div class="shot depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/downloads-dark-480.webp 480w, assets/shots/downloads-dark-768.webp 768w" sizes="(min-width: 1024px) 330px, (min-width: 720px) 40vw, calc(100vw - 86px)">
+            <img src="assets/shots/downloads-light-480.webp" srcset="assets/shots/downloads-light-480.webp 480w, assets/shots/downloads-light-768.webp 768w" sizes="(min-width: 1024px) 330px, (min-width: 720px) 40vw, calc(100vw - 86px)" width="480" height="512" loading="lazy" alt="The Downloads panel with one download in progress showing speed and time left, one paused, and completed files.">
+          </picture>
+        </div>
+      </article>
+      <article class="card reveal" style="--i:1">
+        <h3>Search shortcuts</h3>
+        <p>Type a keyword before your search to go straight to the right site, like <code>yt lofi</code> or <code>gh electron</code>. Add up to 30 of your own, for Jira or your docs.</p>
+        <div class="stat-row" style="margin-top:20px">
+          <div class="stat" style="padding:18px"><div class="num" data-count="12">12</div><div class="label">built-in shortcuts</div></div>
+          <div class="stat" style="padding:18px"><div class="num" data-count="9">9</div><div class="label">search engines</div></div>
+        </div>
+      </article>
+    </div>
+    <div class="chips reveal" aria-label="Built-in search shortcuts">
+      <span class="chip"><code>yt</code> YouTube</span><span class="chip"><code>gh</code> GitHub</span><span class="chip"><code>wiki</code> Wikipedia</span><span class="chip"><code>maps</code> Google Maps</span><span class="chip"><code>img</code> Google Images</span><span class="chip"><code>amz</code> Amazon</span><span class="chip"><code>reddit</code> Reddit</span><span class="chip"><code>stack</code> Stack Overflow</span><span class="chip"><code>npm</code> npm</span><span class="chip"><code>mdn</code> MDN Web Docs</span><span class="chip"><code>tr</code> Google Translate</span><span class="chip"><code>ddg</code> DuckDuckGo</span>
+    </div>
+
+    <div class="mini-grid reveal">
+      <div><h4><svg aria-hidden="true"><use href="#i-pdf"/></svg>PDF viewer</h4><p>PDFs open right in the tab, using Chromium's built-in viewer.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-pip"/></svg>Picture in picture</h4><p>Pop a video out and keep it on top while you work.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-qr"/></svg>Send to phone</h4><p>Shows a QR code of the page, drawn on your computer. Nothing is uploaded.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-gauge"/></svg>Performance</h4><p>Memory and CPU for each tab, sleeping tabs, and Memory saver timing from 5 to 60 minutes.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-screen"/></svg>Screen sharing</h4><p>Jape's own screen and window picker for video calls, with macOS permissions explained.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-import"/></svg>Import from Chrome</h4><p>Bring over your bookmarks, history and saved passwords in one step.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-note"/></svg>Page notes &amp; Site Time</h4><p>Notes that stick to a site, and a private view of where your time went today.</p></div>
+      <div><h4><svg aria-hidden="true"><use href="#i-star"/></svg>Your default browser</h4><p>Make Jape the default, and links from other apps open as tabs.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKSPACES ================= -->
+<section class="section alt" id="workspaces" aria-labelledby="ws-title">
+  <div class="container">
+    <div class="section-head center reveal">
+      <p class="eyebrow">Built-in workspaces</p>
+      <h2 class="section-title" id="ws-title">Run your business and your builds from the sidebar.</h2>
+      <p class="section-lede">Optional workspaces for freelancers, consultants and developers. What you enter is stored on your computer.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Workspaces" data-tabs>
+      <button role="tab" id="tab-biz" aria-controls="ws-biz" aria-selected="true">Business</button>
+      <button role="tab" id="tab-dev" aria-controls="ws-dev" aria-selected="false" tabindex="-1">Developer</button>
+      <button role="tab" id="tab-ai" aria-controls="ws-ai" aria-selected="false" tabindex="-1">AI Assistant</button>
+    </div>
+
+    <div class="ws-panel" id="ws-biz" role="tabpanel" aria-labelledby="tab-biz">
+      <div class="ws-copy">
+        <h3>Business</h3>
+        <p>A lightweight back office for client work, right next to the tabs you work in.</p>
+        <ul class="ticks">
+          <li>Clients with a communication log, projects and tasks</li>
+          <li>Time tracking: a timer per project or task, weekly reports and CSV export</li>
+          <li>Proposals with sections and pricing, exported as PDF</li>
+          <li>Turn hours and accepted proposals into invoices, with PDF export</li>
+        </ul>
+      </div>
+      <div class="ws-visual">
+        <figure class="frame depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/biz-overview-dark-960.webp 960w, assets/shots/biz-overview-dark-1760.webp 1760w" sizes="(min-width: 1024px) 740px, calc(100vw - 32px)">
+            <img src="assets/shots/biz-overview-light-960.webp" srcset="assets/shots/biz-overview-light-960.webp 960w, assets/shots/biz-overview-light-1760.webp 1760w" sizes="(min-width: 1024px) 740px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="The Business overview: active clients, projects, open tasks, hours this week, tasks due soon and recent invoices.">
+          </picture>
+        </figure>
+        <figure class="frame secondary">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/biz-time-dark-960.webp 960w" sizes="(min-width: 1024px) 340px, 46vw">
+            <img src="assets/shots/biz-time-light-960.webp" sizes="(min-width: 1024px) 340px, 46vw" width="960" height="600" loading="lazy" alt="The Time section with a timer, billable switch and weekly report.">
+          </picture>
+        </figure>
+      </div>
+    </div>
+
+    <div class="ws-panel" id="ws-dev" role="tabpanel" aria-labelledby="tab-dev">
+      <div class="ws-copy">
+        <h3>Developer</h3>
+        <p>The small tools you reach for twenty times a day, without pasting data into random websites.</p>
+        <ul class="ticks">
+          <li>API playground with environments, collections and history, sent from an isolated session without your cookies</li>
+          <li>JSON tools: format, validate and compare</li>
+          <li>Base64, URL encoding, timestamps, UUIDs, JWT, regex, colours and hashes</li>
+          <li>Localhost shortcuts for the dev servers you run</li>
+        </ul>
+        <p class="note">Chrome DevTools are built in too: <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>I</kbd>.</p>
+      </div>
+      <div class="ws-visual">
+        <figure class="frame depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/dev-api-dark-960.webp 960w, assets/shots/dev-api-dark-1760.webp 1760w" sizes="(min-width: 1024px) 740px, calc(100vw - 32px)">
+            <img src="assets/shots/dev-api-light-960.webp" srcset="assets/shots/dev-api-light-960.webp 960w, assets/shots/dev-api-light-1760.webp 1760w" sizes="(min-width: 1024px) 740px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="The API Playground: collections and history, a request builder with params, headers, auth and body, and a response area.">
+          </picture>
+        </figure>
+        <figure class="frame secondary">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/dev-utils-dark-960.webp 960w" sizes="(min-width: 1024px) 340px, 46vw">
+            <img src="assets/shots/dev-utils-light-960.webp" sizes="(min-width: 1024px) 340px, 46vw" width="960" height="600" loading="lazy" alt="Developer utilities: Base64, URL encode and decode, Unix timestamps and UUID generator.">
+          </picture>
+        </figure>
+      </div>
+    </div>
+
+    <div class="ws-panel" id="ws-ai" role="tabpanel" aria-labelledby="tab-ai">
+      <div class="ws-copy">
+        <h3>AI Assistant</h3>
+        <p>Claude, built into the browser, with your own Anthropic API key.</p>
+        <ul class="ticks">
+          <li>Ask, summarize, compare tabs, write an email, explain code, or extract data to CSV</li>
+          <li>Reads only the tabs you tick, and only when you press Run</li>
+          <li>Asks again before reading private sites like email or banking</li>
+          <li>One switch turns every AI feature off</li>
+        </ul>
+        <p class="note">Bring your own key: requests go from your computer to Anthropic and are billed to your account. There's no Jape server in between.</p>
+      </div>
+      <div class="ws-visual">
+        <figure class="frame depth">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/ai-dark-960.webp 960w, assets/shots/ai-dark-1760.webp 1760w" sizes="(min-width: 1024px) 740px, calc(100vw - 32px)">
+            <img src="assets/shots/ai-light-960.webp" srcset="assets/shots/ai-light-960.webp 960w, assets/shots/ai-light-1760.webp 1760w" sizes="(min-width: 1024px) 740px, calc(100vw - 32px)" width="960" height="600" loading="lazy" alt="The AI Assistant's Compare tabs task, with a list of open tabs Claude can read, each unticked until you choose.">
+          </picture>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ANDROID — keep claims general until the Android lead confirms them.
+     • Feature list: edit the <li>/.row items below.
+     • Status, Play Store link and phone screenshot: see the ANDROID block at the top of main.js.
+     • A real screenshot placed at website/assets/android/screenshot.png (or the path in main.js)
+       is shown in a phone frame automatically; otherwise this feature card is shown instead.
+     ===================================================================== -->
+<section class="section" id="android" aria-labelledby="android-title">
+  <div class="container android">
+    <div class="reveal">
+      <p class="eyebrow">Jape for Android</p>
+      <h2 class="section-title" id="android-title">A lighter Jape for your phone.</h2>
+      <p class="section-lede">A simpler phone browser with the same priorities: private by default and out of your way.</p>
+      <p style="margin-top:22px"><span class="status" data-android-status>In development</span></p>
+      <div class="hero-cta" style="justify-content:flex-start;margin-top:24px" data-android-actions>
+        <a class="btn btn-secondary" href="download.html#android">Android download options</a>
+      </div>
+    </div>
+    <div class="reveal" style="--i:1" data-android-visual>
+      <div class="android-card" data-android-features>
+        <div class="row"><svg aria-hidden="true"><use href="#i-tabs"/></svg><div><strong>Tabs and private tabs</strong><span>Private tabs keep no history.</span></div></div>
+        <div class="row"><svg aria-hidden="true"><use href="#i-shield"/></svg><div><strong>Ad &amp; tracker blocking</strong><span>Lighter, faster pages on mobile data.</span></div></div>
+        <div class="row"><svg aria-hidden="true"><use href="#i-lock"/></svg><div><strong>HTTPS-Only</strong><span>A warning before insecure pages.</span></div></div>
+        <div class="row"><svg aria-hidden="true"><use href="#i-search"/></svg><div><strong>Search shortcuts</strong><span>The same keywords as on desktop.</span></div></div>
+        <div class="row"><svg aria-hidden="true"><use href="#i-book"/></svg><div><strong>Bookmarks &amp; history</strong><span>Kept on your phone.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===================== /ANDROID ===================== -->
+
+<!-- ================= FINAL CTA ================= -->
+<section class="section alt cta-band" id="get" aria-labelledby="get-title">
+  <div class="container">
+    <img class="logo-big reveal" src="assets/img/logo.svg" alt="" width="84" height="84">
+    <h2 class="section-title reveal" id="get-title">Ready when you are.</h2>
+    <p class="section-lede reveal" style="margin-inline:auto;max-width:560px">Download Jape for your computer. Jape can import your bookmarks, history and passwords from Chrome.</p>
+    <div class="hero-cta reveal">
+      <a class="btn btn-primary btn-lg" href="download.html" data-dl="primary"><svg aria-hidden="true"><use href="#i-download"/></svg><span class="dl-label">Download Jape</span></a>
+      <a class="btn btn-secondary btn-lg" href="download.html">All downloads</a>
+    </div>
+    <p class="hero-meta" data-dl="meta"></p>
+    <div class="install-sheet" data-install-sheet hidden tabindex="-1"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./"><img src="assets/img/logo.svg" alt="" width="28" height="28">Jape</a>
+        <p style="margin-top:10px;max-width:340px">A private, professional browser built on Chromium through Electron.</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul><li><a href="#features">Features</a></li><li><a href="#privacy">Privacy &amp; security</a></li><li><a href="#workspaces">Workspaces</a></li><li><a href="#android">Android</a></li></ul>
+      </div>
+      <div>
+        <h2>Download</h2>
+        <ul><li><a href="download.html#mac">macOS</a></li><li><a href="download.html#windows">Windows</a></li><li><a href="download.html#android">Android</a></li><li><a href="download.html#install">Installing Jape</a></li></ul>
+      </div>
+      <div>
+        <h2>About</h2>
+        <ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="privacy.html#contact">Contact</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Jape</span>
+      <span>This site uses no cookies, analytics or third-party requests.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

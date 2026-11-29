@@ -1,0 +1,4 @@
+# Installers are attached to GitHub Releases (too big for git); only the manifest lives here.
+downloads/*
+!downloads/downloads.json
+.DS_Store
