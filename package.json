@@ -95,7 +95,7 @@
       ],
       "category": "Network",
       "executableName": "jape",
-      "artifactName": "Jape-${version}-${arch}.${ext}",
+      "artifactName": "Jape-${version}-x64.${ext}",
       "synopsis": "A private, professional browser built on Chromium"
     },
     "protocols": [

@@ -1,14 +1,16 @@
 # Releasing Jape
 
-One command per platform builds the installers; `npm run release:manifest` then copies them into
-`website/downloads/` and writes `downloads.json` (file, size, SHA-256). The download page only shows
-what that file lists, so it never links to something that isn't there.
+Desktop releases are built and published by **GitHub Actions**: push a version tag and
+`.github/workflows/release.yml` builds every installer on GitHub's own macOS, Windows and Linux
+machines, publishes a GitHub Release, and republishes the website with a download list generated
+from that release. Nothing on the website is edited by hand.
 
 | Platform | Command | Output | Store-ready? |
 | --- | --- | --- | --- |
-| Mac (Apple Silicon + Intel) | `npm run dist:mac` | `dist/Jape-<v>-arm64.dmg`, `dist/Jape-<v>-x64.dmg` (+ `.zip` for auto-update) | Downloadable now; needs an Apple Developer ID to be notarized |
-| Windows (x64) | `npm run dist:win` | `dist/Jape-<v>-x64.exe` | Downloadable now; code signing recommended |
-| Android | `cd android && ./gradlew assembleRelease bundleRelease` | `app-release.apk` (website), `app-release.aab` (Play Store) | Signed with your upload key; see `android/PLAY_STORE.md` |
+| Mac (Apple Silicon + Intel) | release workflow, or `npm run dist:mac` | `Jape-<v>-arm64.dmg`, `Jape-<v>-x64.dmg` | Downloadable now; needs an Apple Developer ID to be notarized |
+| Windows (x64) | release workflow, or `npm run dist:win` | `Jape-<v>-x64-setup.exe` | Downloadable now; code signing recommended |
+| Linux (x64) | release workflow, or `npm run dist:linux` on Linux | `Jape-<v>-x64.AppImage` | Downloadable now |
+| Android | `cd android && ./gradlew assembleRelease bundleRelease` (on your computer: the upload key never goes to GitHub) | copy the APK to `website/downloads/Jape-Android-<v>.apk`; `app-release.aab` for the Play Store | Signed with your upload key; see `android/PLAY_STORE.md` |
 | iPhone / iPad | — | — | Not possible on this Mac (see below) |
 
 ## Mac
@@ -71,18 +73,26 @@ every browser must use Apple's WebKit engine, so it would be a separate app (Swi
 
 ## Website
 
-`website/` is a static site — no build step. Deploy it to any static host:
+`website/` is a static site with no build step, published to GitHub Pages
+(`https://satviklohar.github.io/jape/`) from the `gh-pages` branch by `.github/workflows/pages.yml`.
+The installers stay on GitHub Releases (2 GB per file); `website/downloads/downloads.json` is
+regenerated from the latest release on every deploy by `scripts/site-manifest.mjs`.
 
-- **Large files:** the installers are 130 MB+ each. Many free hosts cap file size (Cloudflare Pages:
-  25 MB per file; Netlify and GitHub Pages discourage big binaries). The usual setup is to attach the
-  installers to a **GitHub Release** (2 GB per file) and point `downloads.json` at those URLs, or use
-  object storage (Cloudflare R2, S3) for `website/downloads/`.
 - The privacy policy is at `/privacy.html`; the Play Store asks for its URL.
 
 ## Release checklist
 
-1. Bump `version` in `package.json` (and `versionCode`/`versionName` in `android/app/build.gradle.kts`).
-2. `npm run typecheck && npm test && npm run smoke`.
-3. `npm run dist:mac && npm run dist:win`; build Android.
-4. `npm run release:manifest`.
-5. Deploy `website/`.
+1. Bump `version` in `package.json` (`npm version 1.0.1 --no-git-tag-version`). For Android, bump
+   `versionCode`/`versionName`, build it, and copy the APK into `website/downloads/` (remove the old one).
+2. Locally: `npm run typecheck && npm test && npm run smoke`.
+3. `git commit -am "Jape 1.0.1" && git tag v1.0.1 && git push origin main v1.0.1`.
+4. Watch **Actions → Release** on GitHub (about 15–20 minutes). It fails, without publishing
+   anything, if the tag doesn't match `package.json`, the tests fail, or an installer is missing.
+5. When it's green, the release is at `https://github.com/satviklohar/jape/releases` and the website's
+   download buttons point at it. The website job also checks every download link.
+
+To rebuild an existing release (for example after fixing the workflow), run **Actions → Release →
+Run workflow** with the tag; files are replaced in place.
+
+**One-time setting:** GitHub Pages must be set to **Deploy from a branch → `gh-pages` / (root)**
+(Settings → Pages). The website workflow publishes to that branch.

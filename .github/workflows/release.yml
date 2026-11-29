@@ -102,24 +102,26 @@ jobs:
             [ -d "$app" ] && codesign --verify --deep --strict "$app" && echo "$app: signature OK"
           done
 
-      # The packaged app's own end-to-end check (hidden window, throwaway profile). Reported, but it
-      # doesn't block the release: CI machines have no keychain/desktop like a real computer.
-      - name: Smoke test the packaged app (macOS)
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        timeout-minutes: 10
-        run: JAPE_SMOKE=1 dist/mac-arm64/Jape.app/Contents/MacOS/Jape
-      - name: Smoke test the packaged app (Windows)
-        if: runner.os == 'Windows'
+      # The packaged app's own end-to-end check (hidden window, throwaway profile). Its result lines
+      # are posted as annotations on the run. It doesn't block the release: CI machines have no
+      # keychain or desktop session like a real computer, so a few checks can't pass there.
+      - name: Smoke test the packaged app
         continue-on-error: true
         timeout-minutes: 10
         shell: bash
-        run: JAPE_SMOKE=1 dist/win-unpacked/Jape.exe
-      - name: Smoke test the packaged app (Linux)
-        if: runner.os == 'Linux'
-        continue-on-error: true
-        timeout-minutes: 10
-        run: JAPE_SMOKE=1 xvfb-run -a dist/linux-unpacked/jape --no-sandbox
+        run: |
+          case "$RUNNER_OS" in
+            macOS) app=dist/mac-arm64/Jape.app/Contents/MacOS/Jape; run=() ;;
+            Windows) app=dist/win-unpacked/Jape.exe; run=() ;;
+            Linux) app=dist/linux-unpacked/jape; run=(xvfb-run -a) ;;
+          esac
+          extra=(); [ "$RUNNER_OS" = Linux ] && extra=(--no-sandbox)
+          set +e
+          JAPE_SMOKE=1 "${run[@]}" "$app" "${extra[@]}" > smoke.log 2>&1
+          code=$?
+          grep -E "^SMOKE (FAIL|PASSED|FAILED)" smoke.log | head -20 | sed "s/^/::warning title=Smoke test ($RUNNER_OS)::/"
+          grep -qE "^SMOKE (PASSED|FAILED)" smoke.log || echo "::warning title=Smoke test ($RUNNER_OS)::did not finish (exit $code): $(tail -3 smoke.log | tr '\n' ' ' | cut -c1-300)"
+          exit $code
 
       - uses: actions/upload-artifact@v4
         with:
