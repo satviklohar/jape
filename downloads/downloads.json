@@ -7,16 +7,16 @@
       "arch": "arm64",
       "kind": "dmg",
       "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-1.0.0-arm64.dmg",
-      "size": 131523885,
-      "sha256": "2037d6824a4e8b817a1dfc4cb2610691460ca370bc35d41163cc61b4d8ee0188"
+      "size": 132087299,
+      "sha256": "8cbea356069f97d63c23274cc8ea269a6d4dffde8bad1d6b1d650506296d7c1a"
     },
     {
       "platform": "mac",
       "arch": "x64",
       "kind": "dmg",
       "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-1.0.0-x64.dmg",
-      "size": 137519519,
-      "sha256": "7d565d03d7903aa01cd4368146c6653775689118fc4a801865d19256223e6a71"
+      "size": 138098183,
+      "sha256": "849e78834d99c3e599745c83f6c8d4520d47f06ce54b4e4c1439183b0f7eddd5"
     },
     {
       "platform": "windows",
