@@ -71,30 +71,20 @@ def main():
 
 
 def android_screenshot():
-    """If the Android app's real screenshots exist (android/screenshots/*.png|jpg), convert the first
-    (alphabetically) to assets/android/screenshot.webp and point main.js at it; otherwise point
-    main.js at nothing, so the site shows the Android feature card and never requests a missing file."""
-    import glob
-    import re
+    """The home page's Android section shows three real phone screenshots (android/screenshots/),
+    fanned out in 3D: written to assets/android/phone-*.webp. Missing ones are skipped."""
     shots_dir = os.path.join(os.path.dirname(SITE), 'android', 'screenshots')
-    found = sorted(glob.glob(os.path.join(shots_dir, '*.png')) + glob.glob(os.path.join(shots_dir, '*.jp*g')))
-    value = 'null'
-    if found:
-        out_dir = os.path.join(SITE, 'assets', 'android')
-        os.makedirs(out_dir, exist_ok=True)
-        im = Image.open(found[0]).convert('RGB')
-        w = min(720, im.width)
-        im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(os.path.join(out_dir, 'screenshot.webp'), 'WEBP', quality=82, method=6)
-        value = "'assets/android/screenshot.webp'"
-        print('android screenshot:', os.path.basename(found[0]))
-    else:
-        print('android screenshot: none found in android/screenshots/ (feature card shown)')
-    js = os.path.join(SITE, 'main.js')
-    src = open(js).read()
-    new = re.sub(r"screenshot: [^,]+, // @android-screenshot", f"screenshot: {value}, // @android-screenshot", src)
-    if new != src:
-        open(js, 'w').write(new)
-
+    out_dir = os.path.join(SITE, 'assets', 'android')
+    os.makedirs(out_dir, exist_ok=True)
+    for name, src in (('phone-welcome', '07-welcome.png'), ('phone-tabs', '08-tab-groups.png'), ('phone-blocking', '01-blocking.png')):
+        path = os.path.join(shots_dir, src)
+        if not os.path.isfile(path):
+            print('android screenshot missing:', src)
+            continue
+        im = Image.open(path).convert('RGB')
+        for w in (360, 720):
+            im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(os.path.join(out_dir, f'{name}-{w}.webp'), 'WEBP', quality=82, method=6)
+        print('android screenshot:', name)
 
 if __name__ == '__main__':
     main()

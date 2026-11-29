@@ -196,3 +196,48 @@ html:not(.js) .carousel-bar { display: none; }
 .logo3d > .glyph.back path { stroke: #fff; }
 .logo3d > .glyph.back circle { fill: #fff; }
 .logo3d > .face, .logo3d > .glyph { backface-visibility: hidden; }
+
+/* ================= Android: three phones fanned out in 3D ================= */
+.phone-ticks { margin-top: 22px; display: grid; gap: 10px; }
+.phone-ticks li { color: var(--text-2); }
+.phone-ticks strong { color: var(--text); font-weight: 600; }
+.phones {
+  --pw: clamp(150px, 40vw, 230px);
+  position: relative; height: calc(var(--pw) * 2.15); perspective: 1400px; transform-style: preserve-3d;
+  display: grid; place-items: center;
+}
+.phones .phone {
+  position: absolute; width: var(--pw); margin: 0; padding: calc(var(--pw) * 0.03); border-radius: calc(var(--pw) * 0.15);
+  transition: transform 0.9s var(--ease), box-shadow 0.6s;
+}
+.phones .phone img { border-radius: calc(var(--pw) * 0.12); }
+.phones .p-center { width: calc(var(--pw) * 1.1); z-index: 2; transform: translateZ(40px); }
+.phones .p-left { transform: translateX(-62%) rotateY(28deg) scale(0.86); }
+.phones .p-right { transform: translateX(62%) rotateY(-28deg) scale(0.86); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .phones:hover .p-left { transform: translateX(-78%) rotateY(18deg) scale(0.9); }
+  .phones:hover .p-right { transform: translateX(78%) rotateY(-18deg) scale(0.9); }
+  .phones:hover .p-center { transform: translateZ(70px) translateY(-8px); }
+}
+/* gently float the middle phone */
+@media (prefers-reduced-motion: no-preference) {
+  .phones .p-center img { animation: phone-bob 6s ease-in-out infinite alternate; }
+}
+@keyframes phone-bob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+#android { overflow-x: clip; }
+
+/* ================= download & privacy page heroes ================= */
+.brand-hero { position: relative; overflow: clip; }
+.brand-hero::before {
+  content: ""; position: absolute; inset: -40% -10% auto; height: 640px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(420px 260px at 12% 30%, rgba(255, 138, 76, 0.13), transparent 70%),
+    radial-gradient(520px 300px at 40% 20%, var(--jape-glow), transparent 70%),
+    radial-gradient(420px 260px at 80% 10%, rgba(124, 77, 255, 0.12), transparent 70%);
+  opacity: 0.8;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 85%);
+  mask-image: linear-gradient(#000 45%, transparent 85%);
+}
+.logo-stage.inline { --s: 76px; margin: 0 0 6px; place-items: start; }
+.logo-stage.inline .logo-glow { inset: -20% -60% 0; }
+.brand-hero h1 { background: linear-gradient(135deg, var(--text) 30%, #ff3d7f 75%, #7c4dff); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }

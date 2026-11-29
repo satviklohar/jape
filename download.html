@@ -21,6 +21,7 @@
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="home.css">
   <script>document.documentElement.classList.add('js')</script>
   <script src="main.js" defer></script>
 </head>
@@ -75,8 +76,21 @@
 </header>
 
 <main id="main">
-  <section class="page-hero">
+  <section class="page-hero brand-hero">
     <div class="container">
+      <div class="logo-stage inline" aria-hidden="true">
+        <div class="logo-glow"></div>
+        <div class="logo-tilt">
+          <div class="logo3d">
+            <i style="--z:22"></i><i style="--z:20"></i><i style="--z:18"></i><i style="--z:16"></i><i style="--z:14"></i><i style="--z:12"></i><i style="--z:10"></i><i style="--z:8"></i><i style="--z:6"></i><i style="--z:4"></i><i style="--z:2"></i>
+            <b class="face"></b>
+            <svg class="glyph g3" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+            <svg class="glyph g2" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+            <svg class="glyph g1" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+          </div>
+        </div>
+        <div class="logo-shadow"></div>
+      </div>
       <h1>Download Jape</h1>
       <p><span data-version></span> Choose your platform below. Every file has a SHA-256 checksum you can verify.</p>
       <div data-manifest-status aria-live="polite"></div>

@@ -8,12 +8,11 @@
      ANDROID — edit when the Android lead confirms the release details.
      ===================================================================== */
   const ANDROID = {
-    // A REAL screenshot of the Android app, shown in a phone frame on the home page. null = show the
-    // feature card instead. `python3 website/tools/build-images.py <shots>` fills this in automatically
-    // when android/screenshots/ has a PNG/JPEG (it writes assets/android/screenshot.webp).
-    screenshot: 'assets/android/screenshot.webp', // @android-screenshot (line managed by build-images.py)
+    // A real screenshot shown in a phone frame instead of the feature card; null keeps the page's own
+    // markup (the home page fans out three phones from assets/android/, made by build-images.py).
+    screenshot: null,
     screenshotAlt: 'Jape for Android',
-    // Jape for Android is installed from Google Play only (no APK on this site). While this is null the
+    // The APK listed in downloads.json is offered next to the Google Play badge. While this is null the
     // badge shows "Coming soon"; once the listing is live, set it to
     // 'https://play.google.com/store/apps/details?id=com.jape.browser'.
     playStoreUrl: null,
