@@ -29,7 +29,13 @@ const UI_CHECKS = String.raw`(async () => {
   check(s.accent === 'ocean' && s.searchEngine === 'google' && !('bogus' in s), 'settings validation');
 
   window.jape.visit({ url: 'https://example.com/a', title: 'A' });
-  check((await window.jape.getHistory()).length === 1, 'history visit not recorded');
+  // visit() is a one-way message: on a slow machine the next request can be answered first, so wait for it.
+  let visits = 0;
+  for (let i = 0; i < 30 && visits !== 1; i++) {
+    visits = (await window.jape.getHistory()).length;
+    if (visits !== 1) await wait(100);
+  }
+  check(visits === 1, 'history visit not recorded');
   window.jape.setNote('example.com', 'hello');
   check((await window.jape.getStore()).notes['example.com'].text === 'hello', 'note not saved');
 
