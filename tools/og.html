@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jape OG image template</title>
+<!-- Rendered to ../og.png (1200×630) by: npx electron website/tools/shoot.cjs --og -->
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f5f6f9; color: #14161c; position: relative; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(520px 320px at 78% 30%, rgba(37, 99, 235, 0.16), transparent 70%),
+      radial-gradient(420px 300px at 10% 100%, rgba(99, 102, 241, 0.12), transparent 70%);
+  }
+  .copy { position: absolute; left: 72px; top: 92px; width: 420px; }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
+  .brand img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 14px 30px -10px rgba(124, 77, 255, 0.5); }
+  h1 { margin: 44px 0 0; font-size: 54px; line-height: 1.02; letter-spacing: -0.045em; font-weight: 680; }
+  h1 span { background: linear-gradient(135deg, #38bdf8, #2563eb 55%, #6366f1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p { margin: 22px 0 0; font-size: 21px; line-height: 1.45; color: #5b6170; }
+  .shot {
+    position: absolute; left: 560px; top: 84px; width: 860px; border-radius: 14px; overflow: hidden;
+    border: 1px solid #d3d7df; box-shadow: 0 2px 4px rgba(15, 20, 30, 0.05), 0 40px 80px -24px rgba(15, 20, 30, 0.35);
+  }
+  .shot img { display: block; width: 100%; }
+  .tl { position: absolute; left: 1.11%; top: 2%; width: 3.6%; display: flex; gap: 15.4%; }
+  .tl i { flex: 1; aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+  .tl i:nth-child(2) { background: #febc2e; } .tl i:nth-child(3) { background: #28c840; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="../assets/img/logo.svg" alt="">Jape</div>
+    <h1>The private browser for <span>focused work.</span></h1>
+    <p>Spaces and identities for every client. Ad &amp; tracker blocking on by default. Built on Chromium.</p>
+  </div>
+  <div class="shot"><span class="tl"><i></i><i></i><i></i></span><img src="../assets/shots/hero-light-1280.webp" alt=""></div>
+</body>
+</html>

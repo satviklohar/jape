@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "date": "2026-11-29",
+  "repo": "satviklohar/jape",
+  "tag": "v1.0.0",
+  "files": [
+    {
+      "platform": "mac",
+      "arch": "arm64",
+      "kind": "dmg",
+      "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-1.0.0-arm64.dmg",
+      "size": 130800044,
+      "sha256": "d9feb09fdc1ae7737710c97de56a07d447e4ebad5afcf939b0d4a3356def3920"
+    },
+    {
+      "platform": "windows",
+      "arch": "x64",
+      "kind": "exe",
+      "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-1.0.0-x64-setup.exe",
+      "size": 127596527,
+      "sha256": "6af23745a828bd4f7b31ccbd4f70d54ac1c989c95b7a082cf3964f167412f901"
+    },
+    {
+      "platform": "linux",
+      "arch": "x64",
+      "kind": "appimage",
+      "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-1.0.0-x64.AppImage",
+      "size": 135942262,
+      "sha256": "4a64a6c0eb6875ce61ba47238ea29cc519928a877ef924489e3b832cc65be486"
+    },
+    {
+      "platform": "mac",
+      "arch": "x64",
+      "kind": "dmg",
+      "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-1.0.0-x64.dmg",
+      "size": 138085468,
+      "sha256": "a10220af497dba8d34a8f6767060ccfdf1f2c591bac50dde35b5212bed7a6502"
+    },
+    {
+      "platform": "android",
+      "arch": "universal",
+      "kind": "apk",
+      "file": "https://github.com/satviklohar/jape/releases/download/v1.0.0/Jape-Android-1.1.0.apk",
+      "size": 2336592,
+      "sha256": "865557ed80d2f9e12867c653f6561411123499b578e83088aa6444e519f449c8",
+      "version": "1.1.0"
+    }
+  ]
+}
