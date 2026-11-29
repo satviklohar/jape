@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jape promo</title>
+<!--
+  Jape promo video (1080×1920, 9:16). Every frame is a pure function of time: window.renderAt(t)
+  positions everything for t seconds, so render.cjs can step through it frame by frame. Open this
+  file in a browser to preview it in real time (it plays on load; click to restart).
+-->
+<style>
+  :root {
+    --orange: #ff8a4c; --pink: #ff3d7f; --purple: #7c4dff; --blue: #2563eb; --ink: #0f1117; --paper: #fbfbfc;
+    --jape: linear-gradient(135deg, #ff8a4c, #ff3d7f 50%, #7c4dff);
+    --font: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1924px; overflow: hidden; background: #000; }
+  #marker { position: absolute; left: 0; top: 1920px; width: 16px; height: 4px; z-index: 1000; } /* frame id for render.cjs, cropped off */
+  body { font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+  .layer { position: absolute; inset: 0; perspective: 2600px; } /* each scene is its own flat layer with depth for its children */
+  .abs { position: absolute; }
+  .center { left: 50%; top: 50%; }
+
+  /* type */
+  .huge { font-weight: 850; letter-spacing: -0.045em; line-height: 0.9; white-space: nowrap; }
+  .line { display: block; overflow: hidden; padding: 0.06em 0.04em 0.2em; margin-bottom: -0.12em; }
+  .line > span { display: inline-block; will-change: transform; }
+
+  /* 3D Jape logo (same construction as the website) */
+  .logo3d { --s: 300px; position: absolute; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+  .logo3d > i, .logo3d > b { position: absolute; inset: 0; border-radius: 23%; }
+  .logo3d > i { background: linear-gradient(135deg, #e0673a, #d92a68 50%, #5b34c9); transform: translateZ(calc(var(--s) * var(--z) / -200)); filter: brightness(calc(1 - var(--z) * 0.018)); }
+  .logo3d > b { background: radial-gradient(80% 80% at 30% 20%, rgba(255,255,255,.38), transparent 60%), var(--jape); box-shadow: inset 0 2px 0 rgba(255,255,255,.5); backface-visibility: hidden; }
+  .logo3d > b.back { transform: translateZ(calc(var(--s) * -0.115)) rotateY(180deg); }
+  .logo3d > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; backface-visibility: hidden; }
+  .logo3d > svg path { fill: none; stroke-width: 11; stroke-linecap: round; }
+  .logo3d .g1 { transform: translateZ(calc(var(--s) * 0.09)); filter: drop-shadow(0 3px 4px rgba(60,10,90,.3)); }
+  .logo3d .g2 { transform: translateZ(calc(var(--s) * 0.06)); }
+  .logo3d .g3 { transform: translateZ(calc(var(--s) * 0.03)); }
+  .logo3d .gb { transform: translateZ(calc(var(--s) * -0.17)) rotateY(180deg); }
+  .logo3d .g1 path, .logo3d .gb path { stroke: #fff; } .logo3d .g1 circle, .logo3d .gb circle { fill: #fff; }
+  .logo3d .g2 path, .logo3d .g3 path { stroke: #f1dcff; } .logo3d .g2 circle, .logo3d .g3 circle { fill: #f1dcff; }
+
+  /* phone mockup */
+  .phone { position: absolute; width: 596px; height: 1204px; margin: -602px 0 0 -298px; left: 50%; top: 50%;
+    border-radius: 92px; padding: 18px; background: linear-gradient(150deg, #3a3d46, #0b0c10 40%, #1b1d23);
+    box-shadow: 0 0 0 3px #5a5e69 inset, 0 60px 120px -30px rgba(10, 10, 30, .55); transform-style: preserve-3d; }
+  .phone .screen { position: relative; width: 100%; height: 100%; border-radius: 76px; overflow: hidden; background: #fff; }
+  .phone .bar { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 6px 46px 0; font: 600 24px var(--font); color: #111; background: #f5f6f8; }
+  .phone .island { position: absolute; left: 50%; top: 14px; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #0b0c10; }
+  .phone .icons { display: flex; gap: 8px; align-items: center; }
+  .phone .icons i { display: block; width: 26px; height: 15px; border-radius: 4px; border: 2.5px solid #111; position: relative; }
+  .phone .icons i::after { content: ""; position: absolute; inset: 2px 6px 2px 2px; background: #111; border-radius: 1px; }
+  .phone .icons em { width: 22px; height: 16px; background: linear-gradient(to top right, #111 50%, transparent 50%); display: block; }
+  .phone .shots { position: relative; height: calc(100% - 60px); }
+  .phone .shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone .gloss { position: absolute; inset: 0; border-radius: 92px; pointer-events: none;
+    background: linear-gradient(var(--ga, 115deg), rgba(255,255,255,.22), transparent 38%, transparent 70%, rgba(255,255,255,.08)); mix-blend-mode: screen; }
+
+  /* UI cards and pills */
+  .card { position: absolute; background: #fff; border-radius: 40px; box-shadow: 0 40px 80px -20px rgba(20, 10, 40, .45); display: flex; align-items: center; gap: 26px; padding: 30px 38px; }
+  .card .mark { width: 92px; height: 92px; border-radius: 22px; background: var(--jape); display: grid; place-items: center; flex: none; }
+  .card .mark svg { width: 92px; height: 92px; }
+  .card h4 { font: 700 34px/1.15 var(--font); color: #111; letter-spacing: -0.01em; }
+  .card p { font: 500 28px/1.3 var(--font); color: #5b6170; }
+  .pill { position: absolute; display: flex; align-items: center; gap: 18px; padding: 26px 40px; border-radius: 999px; background: #fff; color: #111;
+    font: 700 46px var(--font); letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 30px 60px -18px rgba(20, 10, 40, .35); }
+  .pill .dot { width: 28px; height: 28px; border-radius: 50%; }
+  .pill.dark { background: #111; color: #fff; }
+  .tag { position: absolute; padding: 22px 38px; border-radius: 999px; font: 700 44px var(--font); color: #fff; white-space: nowrap;
+    background: rgba(255,255,255,.08); border: 3px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(6px); }
+
+  /* desktop window */
+  .mac { position: absolute; width: 1600px; left: 50%; top: 50%; margin: -500px 0 0 -800px; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.12), 0 80px 160px -40px rgba(0,0,0,.8); transform-style: preserve-3d; background: #16171c; }
+  .mac .tl { position: absolute; left: 22px; top: 22px; display: flex; gap: 12px; z-index: 2; }
+  .mac .tl i { width: 18px; height: 18px; border-radius: 50%; background: #ff5f57; } .mac .tl i:nth-child(2) { background: #febc2e; } .mac .tl i:nth-child(3) { background: #28c840; }
+  .mac img { display: block; width: 100%; }
+  .mac .stack { position: relative; }
+  .mac .stack img + img { position: absolute; inset: 0; }
+
+  .sparkle { position: absolute; width: 60px; height: 60px; }
+  .sparkle svg { width: 100%; height: 100%; }
+  .wipe { position: absolute; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="marker"></div>
+<div id="stage">
+  <div class="layer" id="bg"></div>
+
+  <!-- 1. Introducing -->
+  <div class="layer" id="s1">
+    <div class="abs huge" id="intro" style="left:0;right:0;top:860px;text-align:center;font-size:120px;color:#fff"><span class="line"><span>Introducing</span></span></div>
+  </div>
+
+  <!-- 2. Logo -->
+  <div class="layer" id="s2">
+    <div class="abs" id="s2logo" style="left:540px;top:820px;transform-style:preserve-3d"></div>
+    <div class="abs huge" id="s2word" style="left:0;right:0;top:1100px;text-align:center;font-size:190px;color:var(--ink)"><span class="line"><span>Jape</span></span></div>
+    <div class="sparkle" id="sp1" style="left:250px;top:700px"></div>
+    <div class="sparkle" id="sp2" style="left:800px;top:640px"></div>
+    <div class="sparkle" id="sp3" style="left:820px;top:1020px"></div>
+    <div class="wipe" id="wipe1" style="left:540px;top:820px;background:var(--pink)"></div>
+  </div>
+
+  <!-- 3. Phone + pop-out card -->
+  <div class="layer" id="s3">
+    <div class="abs huge" id="s3text" style="left:70px;top:250px;font-size:118px;color:#fff"><span class="line"><span>Fast. Private.</span></span><span class="line"><span>On your phone.</span></span></div>
+    <div class="phone" id="phone3"></div>
+    <div class="card" id="card3" style="left:100px;top:1240px;width:820px"></div>
+  </div>
+
+  <!-- 4. Colour cuts: "Your calm, private browser." -->
+  <div class="layer" id="s4">
+    <div class="abs huge" id="s4text" style="left:60px;top:250px;font-size:150px;color:#fff"><span class="line"><span>Your calm,</span></span><span class="line"><span>private</span></span><span class="line"><span>browser.</span></span></div>
+    <div class="phone" id="phone4"></div>
+  </div>
+
+  <!-- 5. Tabs, your way -->
+  <div class="layer" id="s5">
+    <div class="abs huge" id="s5text" style="left:0;right:0;top:250px;text-align:center;font-size:140px;color:var(--ink)"><span class="line"><span>Tabs, your way.</span></span></div>
+    <div class="phone" id="phone5"></div>
+    <div class="pill" id="p1"><span class="dot" style="background:#16a34a"></span>Work</div>
+    <div class="pill" id="p2"><span class="dot" style="background:#db2777"></span>Shopping</div>
+    <div class="pill" id="p3"><span class="dot" style="background:#2563eb"></span>Trip</div>
+    <div class="pill dark" id="p4">← Swipe to switch →</div>
+    <div class="pill dark" id="p5">Swipe to close ✕</div>
+  </div>
+
+  <!-- 6. Built for work (desktop) -->
+  <div class="layer" id="s6">
+    <div class="abs huge" id="s6text" style="left:70px;top:250px;font-size:140px;color:#fff"><span class="line"><span>Built for</span></span><span class="line"><span class="grad6">work.</span></span></div>
+    <div class="abs" id="glow6" style="left:40px;top:560px;width:1000px;height:800px;border-radius:50%;background:radial-gradient(closest-side, rgba(255,61,127,.35), rgba(124,77,255,.2) 55%, transparent);filter:blur(40px)"></div>
+    <div class="mac" id="mac"><div class="tl"><i></i><i></i><i></i></div><div class="stack"><img src="assets/hero-dark-2400.webp" alt=""><img src="assets/split-dark-1760.webp" alt="" id="mac2"><img src="assets/biz-overview-dark-1760.webp" alt="" id="mac3"></div></div>
+    <div class="tag" id="t1">Spaces</div><div class="tag" id="t2">Split view</div><div class="tag" id="t3">Peek</div>
+    <div class="tag" id="t4">Reader</div><div class="tag" id="t5">Focus</div><div class="tag" id="t6">Invoices</div>
+  </div>
+
+  <!-- 7. Blocking counter -->
+  <div class="layer" id="s7">
+    <div class="abs" id="shield" style="left:540px;top:560px;width:220px;height:220px;margin:-110px 0 0 -110px">
+      <svg viewBox="0 0 24 24" width="220" height="220" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div class="abs huge" id="count" style="left:0;right:0;top:720px;text-align:center;font-size:440px;color:#fff;font-variant-numeric:tabular-nums">0</div>
+    <div class="abs huge" id="s7text" style="left:0;right:0;top:1150px;text-align:center;font-size:92px;color:#fff;line-height:1.05"><span class="line"><span>ads &amp; trackers blocked</span></span><span class="line"><span>on a single page.</span></span></div>
+    <div class="abs" id="s7small" style="left:0;right:0;top:1420px;text-align:center;font:600 44px var(--font);color:rgba(255,255,255,.85)">HTTPS-Only · Private tabs · No telemetry</div>
+  </div>
+
+  <!-- 8. End card -->
+  <div class="layer" id="s8">
+    <div class="abs" id="glow8" style="left:140px;top:320px;width:800px;height:800px;border-radius:50%;background:radial-gradient(closest-side, rgba(255,61,127,.55), rgba(124,77,255,.25) 55%, transparent);filter:blur(30px)"></div>
+    <div class="abs" id="s8logo" style="left:540px;top:660px;transform-style:preserve-3d"></div>
+    <div class="abs huge" id="s8word" style="left:0;right:0;top:940px;text-align:center;font-size:200px;color:#fff"><span class="line"><span>Jape</span></span></div>
+    <div class="abs" id="s8tag" style="left:0;right:0;top:1170px;text-align:center;font:600 58px var(--font);color:rgba(255,255,255,.88);letter-spacing:-0.01em">The calm, private browser.</div>
+    <div class="abs" id="s8plat" style="left:0;right:0;top:1310px;text-align:center"><span style="display:inline-block;padding:22px 44px;border-radius:999px;background:#fff;color:#111;font:700 46px var(--font)">Mac · Windows · Android</span></div>
+    <div class="abs" id="s8free" style="left:0;right:0;top:1450px;text-align:center;font:600 40px var(--font);color:rgba(255,255,255,.6)">Free download</div>
+  </div>
+</div>
+
+<template id="logo-tpl">
+  <div class="logo3d">
+    <i style="--z:24"></i><i style="--z:22"></i><i style="--z:20"></i><i style="--z:18"></i><i style="--z:16"></i><i style="--z:14"></i><i style="--z:12"></i><i style="--z:10"></i><i style="--z:8"></i><i style="--z:6"></i><i style="--z:4"></i><i style="--z:2"></i>
+    <b class="back"></b>
+    <svg class="gb" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+    <b class="front"></b>
+    <svg class="g3" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+    <svg class="g2" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+    <svg class="g1" viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0"/><circle cx="63" cy="26" r="7"/></svg>
+  </div>
+</template>
+<template id="phone-tpl">
+  <div class="screen"><div class="bar"><span>9:41</span><span class="island"></span><span class="icons"><em></em><i></i></span></div><div class="shots"></div></div><div class="gloss"></div>
+</template>
+
+<script>
+// ---------------------------------------------------------------- timing helpers
+const DURATION = 18;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = {
+  lin: (p) => p,
+  out: (p) => 1 - Math.pow(1 - p, 3),
+  out5: (p) => 1 - Math.pow(1 - p, 5),
+  in: (p) => p * p * p,
+  inOut: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+  back: (p) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+  elastic: (p) => (p === 0 || p === 1 ? p : Math.pow(2, -9 * p) * Math.sin((p * 10 - 0.75) * (2 * Math.PI) / 3.2) + 1),
+};
+/** value at t, moving from a to b between t0 and t1 */
+const k = (t, t0, t1, a, b, e = 'out') => a + (b - a) * E[e](clamp((t - t0) / (t1 - t0)));
+/** keyframes: [[time, value, easeIntoThisKey], ...] */
+const kf = (t, keys) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) return k(t, keys[i - 1][0], keys[i][0], keys[i - 1][1], keys[i][1], keys[i][2] || 'out');
+  return keys[keys.length - 1][1];
+};
+const $ = (id) => document.getElementById(id);
+const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+const set = (el, css) => Object.assign(el.style, css);
+const T = (o) => `translate3d(${o.x || 0}px, ${o.y || 0}px, ${o.z || 0}px) rotateX(${o.rx || 0}deg) rotateY(${o.ry || 0}deg) rotateZ(${o.rz || 0}deg) scale(${o.s ?? 1})`;
+
+// headline lines slide up from their own clip; out = slide on up and away
+function lines(root, t, tin, tout, stagger = 0.07, dur = 0.55) {
+  [...root.querySelectorAll('.line > span')].forEach((s, i) => {
+    const a = k(t, tin + i * stagger, tin + i * stagger + dur, 110, 0, 'out5');
+    const b = tout == null ? 0 : k(t, tout + i * stagger * 0.6, tout + i * stagger * 0.6 + 0.35, 0, -110, 'in');
+    s.style.transform = `translateY(${a + b}%)`;
+  });
+}
+
+// ---------------------------------------------------------------- build
+const logo = (host, size) => { host.append($('logo-tpl').content.cloneNode(true)); const l = host.querySelector('.logo3d'); l.style.setProperty('--s', size + 'px'); l.style.left = -size / 2 + 'px'; l.style.top = -size / 2 + 'px'; return l; };
+const phone = (el, shots) => {
+  el.append($('phone-tpl').content.cloneNode(true));
+  const box = el.querySelector('.shots');
+  return shots.map((src) => { const img = new Image(); img.src = 'assets/' + src; box.append(img); return img; });
+};
+const sparkle = (el, color) => { el.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 4.6 10.6 12 12-7.4 1.4-11.2 5.6-12 12-.8-6.4-4.6-10.6-12-12C7.4 10.6 11.2 6.4 12 0z" fill="${color}"/></svg>`; };
+
+const logo2 = logo($('s2logo'), 300);
+const logo8 = logo($('s8logo'), 260);
+sparkle($('sp1'), '#ff8a4c'); sparkle($('sp2'), '#7c4dff'); sparkle($('sp3'), '#ff3d7f');
+const shots3 = phone($('phone3'), ['07-welcome.jpg']);
+const shots4 = phone($('phone4'), ['02-home.jpg', '01-blocking.jpg', '04-page.jpg', '08-tab-groups.jpg']);
+const shots5 = phone($('phone5'), ['08-tab-groups.jpg']);
+$('card3').innerHTML = `<div class="mark"><svg viewBox="0 0 100 100"><path d="M63 42v20a14 14 0 0 1-28 0" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="63" cy="26" r="7" fill="#fff"/></svg></div><div><h4>45 ads &amp; trackers blocked</h4><p>allrecipes.com · connection is secure</p></div>`;
+document.querySelector('.grad6').style.cssText = 'background:linear-gradient(90deg,#ff8a4c,#ff3d7f 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent';
+
+// ---------------------------------------------------------------- formats
+// "reel" (default): 1080×1920 for Reels, Stories, Shorts and TikTok, with text kept out of the areas
+// Instagram covers with its own buttons and caption. "feed": 1080×1350 (4:5) for feed posts, the same
+// composition scaled to the frame height with each scene's background carried out to the sides.
+const FORMAT = new URLSearchParams(location.search).get('format') === 'feed' ? 'feed' : 'reel';
+const FRAME_H = FORMAT === 'feed' ? 1350 : 1920;
+if (FORMAT === 'feed') {
+  const sc = FRAME_H / 1920;
+  const side = (1080 - 1080 * sc) / 2;
+  Object.assign($('stage').style, { transformOrigin: '0 0', transform: `translateX(${side}px) scale(${sc})`, overflow: 'visible' });
+  $('bg').style.inset = `0 ${-Math.ceil(side / sc) - 4}px`;
+}
+document.documentElement.style.height = document.body.style.height = FRAME_H + 4 + 'px';
+$('marker').style.top = FRAME_H + 'px';
+window.FRAME_H = FRAME_H;
+
+// ---------------------------------------------------------------- scenes
+const S = { s1: [0, 1.15], s2: [1.15, 2.62], s3: [2.6, 5.1], s4: [5.1, 7.6], s5: [7.6, 10.0], s6: [10.0, 12.9], s7: [12.9, 14.9], s8: [14.9, 18.1] };
+const inScene = (t, s) => t >= S[s][0] && t < S[s][1];
+
+function bgAt(t) {
+  if (t < S.s1[1]) return '#0b0c10';
+  if (t < 2.62) return '#fbfbfc';
+  if (t < S.s3[1]) return '#ff3d7f';
+  if (t < S.s4[1]) { const cuts = ['#2563eb', '#ff8a4c', '#7c4dff', '#0f1117']; return cuts[Math.min(3, Math.floor((t - S.s4[0]) / 0.625))]; }
+  if (t < S.s5[1]) return '#fbfbfc';
+  if (t < S.s6[1]) return '#0b0c10';
+  if (t < S.s7[1]) return 'linear-gradient(160deg, #ff8a4c, #ff3d7f 50%, #7c4dff)';
+  return '#0b0c10';
+}
+
+function renderAt(t, id = 0) {
+  $('marker').style.background = `rgb(${id & 255}, ${(id >> 8) & 255}, 77)`;
+  $('bg').style.background = bgAt(t);
+  for (const s of Object.keys(S)) show($(s), inScene(t, s));
+
+  // 1. "Introducing": letters rise, then the word flies toward the camera
+  if (inScene(t, 's1')) {
+    lines($('intro'), t, 0.12, null, 0, 0.5);
+    set($('intro'), { transform: T({ s: kf(t, [[0.7, 1], [1.15, 1.6, 'in']]) }), opacity: k(t, 0.95, 1.15, 1, 0, 'in') });
+  }
+
+  // 2. Logo drops in with a spin, word appears, sparkles pop, then a pink circle wipes out of the logo
+  if (inScene(t, 's2')) {
+    const lt = t - S.s2[0];
+    const ry = kf(lt, [[0, -200], [0.75, 0, 'out5'], [1.3, 14, 'inOut']]);
+    const rx = kf(lt, [[0, 40], [0.75, 6, 'out5']]);
+    const s = kf(lt, [[0, 0.2], [0.55, 1.08, 'back'], [0.8, 1, 'out']]);
+    const y = kf(lt, [[0, -140], [0.55, 0, 'out5'], [1.4, -16, 'inOut']]);
+    logo2.style.transform = T({ y, ry, rx, s });
+    lines($('s2word'), lt, 0.35, null, 0, 0.5);
+    [['sp1', 0.5], ['sp2', 0.6], ['sp3', 0.7]].forEach(([id, d], i) => {
+      const p = kf(lt, [[d, 0], [d + 0.3, 1.2, 'back'], [d + 0.5, 1]]);
+      set($(id), { transform: `scale(${p}) rotate(${lt * 90 + i * 30}deg)`, opacity: p > 0 ? 1 : 0 });
+    });
+    const w = k(t, 2.2, 2.62, 0, 22, 'in');
+    set($('wipe1'), { transform: `scale(${w})`, opacity: w > 0 ? 1 : 0 });
+  }
+
+  // 3. Pink: the phone swings in, a "blocked" card pops out toward the camera
+  if (inScene(t, 's3')) {
+    const lt = t - S.s3[0];
+    lines($('s3text'), lt, 0.15, 2.15, 0.08);
+    const ry = kf(lt, [[0, -55], [0.8, -14, 'out5'], [2.2, 12, 'inOut']]);
+    const y = kf(lt, [[0, 900], [0.8, 140, 'out5'], [2.2, 110, 'inOut'], [2.5, 1400, 'in']]);
+    const rz = kf(lt, [[0, 14], [0.8, -3, 'out5'], [2.2, 2, 'inOut']]);
+    $('phone3').style.transform = T({ y, ry, rz, rx: 6, s: 0.92 });
+    $('phone3').style.setProperty('--ga', `${110 + ry}deg`);
+    const cp = k(lt, 0.95, 1.45, 0, 1, 'back');
+    const cy = kf(lt, [[0.95, 120], [1.45, 0, 'out5'], [2.2, -20, 'inOut'], [2.5, 1300, 'in']]);
+    set($('card3'), { transform: T({ y: cy, z: 260 * cp, s: 0.55 + 0.45 * cp, rz: (1 - cp) * -8, rx: 8 }), opacity: clamp(cp * 3) });
+  }
+
+  // 4. Colour cuts with a giant headline; the phone stays put while its screen changes on each beat
+  if (inScene(t, 's4')) {
+    const lt = t - S.s4[0];
+    lines($('s4text'), lt, 0.0, 2.25, 0.07, 0.45);
+    const beat = Math.min(3, Math.floor(lt / 0.625));
+    shots4.forEach((img, i) => (img.style.opacity = i === beat ? 1 : 0));
+    const pop = 1 + 0.035 * Math.max(0, 1 - ((lt % 0.625) / 0.18)); // small punch on every cut
+    const ry = [-16, 14, -10, 18][beat];
+    $('phone4').style.transform = T({ y: kf(lt, [[0, 1500], [0.45, 330, 'out5'], [2.3, 360], [2.5, 1500, 'in']]), x: 150, ry, rz: beat % 2 ? 3 : -3, rx: 4, s: 0.86 * pop });
+    $('phone4').style.setProperty('--ga', `${110 + ry}deg`);
+    $('s4text').style.color = beat === 1 ? '#0f1117' : '#fff';
+  }
+
+  // 5. White: "Tabs, your way." — group pills and gestures burst out of the phone
+  if (inScene(t, 's5')) {
+    const lt = t - S.s5[0];
+    lines($('s5text'), lt, 0.1, 2.05, 0.07);
+    const ry = kf(lt, [[0, 30], [0.7, -8, 'out5'], [2.2, 8, 'inOut']]);
+    $('phone5').style.transform = T({ y: kf(lt, [[0, 260], [0.6, 120, 'out5'], [2.1, 100], [2.4, -1600, 'in']]), ry, rx: 6, s: kf(lt, [[0, 0.6], [0.6, 0.78, 'out5']]) });
+    $('phone5').style.setProperty('--ga', `${110 + ry}deg`);
+    const pills = [
+      ['p1', 0.55, 100, 560, -6], ['p2', 0.65, 580, 700, 5], ['p3', 0.75, 120, 1160, 4],
+      ['p4', 0.95, 250, 1440, -2], ['p5', 1.1, 500, 1280, 3],
+    ];
+    pills.forEach(([id, d, x, y, rz], i) => {
+      const p = k(lt, d, d + 0.55, 0, 1, 'back');
+      const fly = k(lt, 2.0 + i * 0.03, 2.35 + i * 0.03, 0, 1, 'in');
+      const bob = Math.sin((lt + i) * 2.4) * 10;
+      set($(id), { left: '0px', top: '0px', transform: T({ x: 540 + (x - 540) * p, y: 1000 + (y - 1000) * p + bob - fly * 1700, z: 200 * p, rz: rz * p, s: 0.3 + 0.7 * p }), opacity: clamp(p * 4) });
+    });
+  }
+
+  // 6. Dark: "Built for work." — the desktop app tilts in, screens change, feature tags cascade
+  if (inScene(t, 's6')) {
+    const lt = t - S.s6[0];
+    lines($('s6text'), lt, 0.0, 2.6, 0.09);
+    const ry = kf(lt, [[0, -55], [0.9, -20, 'out5'], [2.6, -8, 'inOut']]);
+    const x = kf(lt, [[0, 1100], [0.9, 30, 'out5'], [2.6, -10, 'inOut']]);
+    $('mac').style.transform = T({ x, y: kf(lt, [[0, 120], [0.9, -60, 'out5'], [2.6, -80, 'inOut'], [2.9, 1500, 'in']]), ry, rx: 10, rz: -3, s: kf(lt, [[0, 0.5], [0.9, 0.62, 'out5'], [2.6, 0.66, 'inOut']]) });
+    set($('glow6'), { opacity: k(lt, 0.3, 1.0, 0, 1), transform: `scale(${k(lt, 0.3, 1.2, 0.7, 1)})` });
+    $('mac2').style.opacity = k(lt, 1.1, 1.3, 0, 1, 'lin');
+    $('mac3').style.opacity = k(lt, 1.85, 2.05, 0, 1, 'lin');
+    const tags = [['t1', 110, 1350], ['t2', 400, 1350], ['t3', 750, 1350], ['t4', 170, 1480], ['t5', 460, 1480], ['t6', 720, 1480]];
+    tags.forEach(([id, x2, y2], i) => {
+      const d = 0.8 + i * 0.13;
+      const p = k(lt, d, d + 0.45, 0, 1, 'back');
+      const out = k(lt, 2.55 + i * 0.03, 2.85 + i * 0.03, 0, 1, 'in');
+      set($(id), { left: x2 + 'px', top: y2 + 'px', transform: T({ y: (1 - p) * 120 + out * 900, rx: (1 - p) * -60, s: 0.6 + 0.4 * p }), opacity: clamp(p * 3) });
+    });
+  }
+
+  // 7. Gradient: the counter runs to 45
+  if (inScene(t, 's7')) {
+    const lt = t - S.s7[0];
+    const n = Math.round(k(lt, 0.15, 1.1, 0, 45, 'out'));
+    $('count').textContent = n;
+    set($('count'), { transform: T({ s: kf(lt, [[0, 0.6], [0.35, 1.05, 'back'], [1.1, 1], [1.2, 1.08, 'out'], [1.4, 1]]) }), opacity: clamp(lt * 6) });
+    set($('shield'), { transform: T({ s: kf(lt, [[0, 0], [0.4, 1, 'back']]), ry: kf(lt, [[0, -180], [0.6, 0, 'out5']]) }) });
+    lines($('s7text'), lt, 0.5, 1.75, 0.08);
+    set($('s7small'), { opacity: k(lt, 1.0, 1.3, 0, 1) * k(lt, 1.75, 1.95, 1, 0), transform: `translateY(${k(lt, 1.0, 1.4, 40, 0)}px)` });
+  }
+
+  // 8. End card: the logo spins in and keeps turning
+  if (t >= S.s8[0]) {
+    const lt = t - S.s8[0];
+    logo8.style.transform = T({ ry: kf(lt, [[0, -360], [1.0, 0, 'out5']]) + Math.sin(lt * 1.3) * 16 * clamp(lt - 1), rx: 8, s: kf(lt, [[0, 0.3], [0.7, 1.05, 'back'], [1, 1]]), y: Math.sin(lt * 1.6) * 8 });
+    set($('glow8'), { opacity: k(lt, 0, 0.8, 0, 1), transform: `scale(${k(lt, 0, 1.2, 0.6, 1)})` });
+    lines($('s8word'), lt, 0.45, null, 0, 0.55);
+    set($('s8tag'), { opacity: k(lt, 0.8, 1.2, 0, 1), transform: `translateY(${k(lt, 0.8, 1.3, 40, 0)}px)` });
+    set($('s8plat'), { opacity: k(lt, 1.1, 1.4, 0, 1), transform: `translateY(${k(lt, 1.1, 1.5, 40, 0)}px) scale(${k(lt, 1.1, 1.5, 0.85, 1, 'back')})` });
+    set($('s8free'), { opacity: k(lt, 1.4, 1.8, 0, 1) });
+  }
+}
+window.renderAt = renderAt;
+window.DURATION = DURATION;
+// Every image fully loaded and decoded before the first frame, so a frame never catches one mid-decode.
+window.ready = Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; }))))
+  .then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
+  .then(() => document.fonts && document.fonts.ready);
+
+// Preview: play in real time when opened directly (render.cjs sets ?render).
+if (!location.search.includes('render')) {
+  let start = performance.now();
+  document.addEventListener('click', () => { start = performance.now(); });
+  const loop = () => { renderAt(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+  window.ready.then(loop);
+} else {
+  renderAt(0);
+}
+</script>
+</body>
+</html>

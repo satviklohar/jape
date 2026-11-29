@@ -1,0 +1,179 @@
+{
+  "name": "jape",
+  "productName": "Jape",
+  "version": "1.0.0",
+  "description": "Jape — a fast, private, professional browser built on Chromium.",
+  "main": "out/main.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p . && vite build",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p . --noEmit && tsc -p tsconfig.renderer.json",
+    "test": "vitest run",
+    "smoke": "npm run build && JAPE_SMOKE=1 electron .",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
+    "dist:mac": "npm run build && electron-builder --mac --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never",
+    "dist:mac:signed": "npm run build && electron-builder --mac -c.mac.notarize=true",
+    "release:manifest": "node scripts/release-manifest.mjs"
+  },
+  "build": {
+    "appId": "com.jape.app",
+    "productName": "Jape",
+    "files": [
+      "out/**/*.js",
+      "src/ui/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "extendInfo": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "HTML document",
+            "CFBundleTypeRole": "Viewer",
+            "LSItemContentTypes": [
+              "public.html",
+              "public.xhtml"
+            ]
+          }
+        ],
+        "NSCameraUsageDescription": "Websites you allow can use your camera (for example, video calls).",
+        "NSMicrophoneUsageDescription": "Websites you allow can use your microphone (for example, video calls).",
+        "NSLocationUsageDescription": "Websites you allow can see your approximate location."
+      },
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Jape-${version}-${arch}-setup.${ext}",
+      "shortcutName": "Jape"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Network",
+      "executableName": "jape",
+      "artifactName": "Jape-${version}-${arch}.${ext}",
+      "synopsis": "A private, professional browser built on Chromium"
+    },
+    "protocols": [
+      {
+        "name": "Web site",
+        "schemes": [
+          "http",
+          "https"
+        ]
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false,
+      "resetAdHocDarwinSignature": true
+    },
+    "copyright": "Copyright © 2026 Jape",
+    "artifactName": "Jape-${version}-${arch}.${ext}",
+    "dmg": {
+      "title": "Jape ${version}",
+      "artifactName": "Jape-${version}-${arch}.${ext}",
+      "background": "build/dmg-background.tiff",
+      "iconSize": 112,
+      "window": {
+        "width": 660,
+        "height": 400
+      },
+      "contents": [
+        {
+          "x": 170,
+          "y": 205,
+          "type": "file"
+        },
+        {
+          "x": 490,
+          "y": 205,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "@mozilla/readability": "^0.6.0",
+    "lucide-react": "^1.82.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tldts-experimental": "^7.6.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "author": {
+    "name": "Jape"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/satviklohar/jape.git"
+  }
+}

@@ -1,0 +1,199 @@
+# Builds Jape's installers on GitHub's own macOS, Windows and Linux machines and publishes them as a
+# GitHub Release. Start it by pushing a version tag that matches package.json:
+#
+#   git tag v1.0.1 && git push origin v1.0.1
+#
+# (or run it from the Actions tab for an existing tag). When the release is published, the website
+# workflow rebuilds the download list from it, so the site never links to a file that doesn't exist.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and (re)publish, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            # Both Macs from one machine; ad-hoc signed (no Apple Developer ID yet, see docs/RELEASE.md).
+            builder: --mac dmg --x64 --arm64 -c.mac.identity=- -c.mac.hardenedRuntime=false
+            files: dist/*.dmg
+          - name: Windows
+            os: windows-latest
+            builder: --win nsis --x64
+            files: dist/*-setup.exe
+          - name: Linux
+            os: ubuntu-latest
+            builder: --linux AppImage --x64
+            files: dist/*.AppImage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: The tag matches package.json
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG doesn't match package.json version $version. Bump the version, commit, then tag v$version."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Type check and unit tests
+        if: runner.os == 'macOS'
+        run: |
+          npm run typecheck
+          npm test
+
+      - run: npm run build
+
+      - name: Package
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder ${{ matrix.builder }} --publish never
+
+      - name: Check the installers
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(${{ matrix.files }})
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::No installer was produced"; exit 1; fi
+          for f in "${files[@]}"; do
+            size=$(wc -c < "$f")
+            echo "$f  $size bytes"
+            if [ "$size" -lt 10000000 ]; then echo "::error::$f is suspiciously small"; exit 1; fi
+          done
+
+      - name: Verify the macOS apps are signed
+        if: runner.os == 'macOS'
+        run: |
+          for app in dist/mac/Jape.app dist/mac-arm64/Jape.app; do
+            [ -d "$app" ] && codesign --verify --deep --strict "$app" && echo "$app: signature OK"
+          done
+
+      # The packaged app's own end-to-end check (hidden window, throwaway profile). Reported, but it
+      # doesn't block the release: CI machines have no keychain/desktop like a real computer.
+      - name: Smoke test the packaged app (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: JAPE_SMOKE=1 dist/mac-arm64/Jape.app/Contents/MacOS/Jape
+      - name: Smoke test the packaged app (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        timeout-minutes: 10
+        shell: bash
+        run: JAPE_SMOKE=1 dist/win-unpacked/Jape.exe
+      - name: Smoke test the packaged app (Linux)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: JAPE_SMOKE=1 xvfb-run -a dist/linux-unpacked/jape --no-sandbox
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish the release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: release
+          merge-multiple: true
+
+      - name: Collect the files
+        run: |
+          version="${TAG#v}"
+          # The Android app is built and signed locally (its upload key never leaves that computer)
+          # and committed with the website; attach the current APK to the release too.
+          cp website/downloads/Jape-Android-*.apk release/ 2>/dev/null || true
+          for f in "Jape-$version-arm64.dmg" "Jape-$version-x64.dmg" "Jape-$version-x64-setup.exe" "Jape-$version-x64.AppImage"; do
+            if [ ! -s "release/$f" ]; then echo "::error::Missing release/$f"; exit 1; fi
+          done
+          (cd release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          ls -l release
+
+      - name: Write the release notes
+        run: |
+          version="${TAG#v}"
+          {
+            echo "Jape $version, a private, professional browser built on Chromium."
+            echo
+            echo "**Download** the file for your computer, or use the download page: https://satviklohar.github.io/jape/download.html"
+            echo
+            echo "| File | For |"
+            echo "|---|---|"
+            echo "| \`Jape-$version-arm64.dmg\` | Mac with Apple Silicon (M1 and later) |"
+            echo "| \`Jape-$version-x64.dmg\` | Mac with an Intel processor |"
+            echo "| \`Jape-$version-x64-setup.exe\` | Windows 10 and 11 (64-bit) |"
+            echo "| \`Jape-$version-x64.AppImage\` | Linux (64-bit): make it executable, then run it |"
+            ls release/Jape-Android-*.apk >/dev/null 2>&1 && echo "| \`$(basename release/Jape-Android-*.apk)\` | Android 8 and later |"
+            echo
+            echo "**First launch.** These builds aren't notarized by Apple or code-signed for Windows yet:"
+            echo "- Mac: drag Jape into Applications, then Control-click Jape → Open (macOS 15+: System Settings → Privacy & Security → Open Anyway)."
+            echo "- Windows: if SmartScreen says \"Windows protected your PC\", choose More info → Run anyway."
+            echo
+            echo "Checksums are in \`SHA256SUMS.txt\`."
+          } > notes.md
+          cat notes.md
+
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+            gh release edit "$TAG" --notes-file notes.md --draft=false
+          else
+            gh release create "$TAG" release/* --title "Jape ${TAG#v}" --notes-file notes.md --verify-tag
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size)"'
+
+  website:
+    name: Update the website
+    needs: release
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}

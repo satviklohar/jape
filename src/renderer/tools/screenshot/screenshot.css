@@ -1,0 +1,144 @@
+/* Screenshot & annotate. Builds on ui.css (wk-*) and the app theme tokens. */
+
+.ss-layer { position: fixed; z-index: 900; }
+
+/* ---------- mode chooser / capture / error ---------- */
+.ss-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ss-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+}
+.ss-choice:hover { background: var(--hover); border-color: color-mix(in srgb, var(--text) 20%, var(--border)); }
+.ss-choice:focus-visible { outline: 0; border-color: var(--a); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ss-choice strong { font-weight: 600; }
+.ss-choice > span:last-child { color: var(--muted); font-size: 12px; }
+.ss-choice-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); }
+.ss-error { margin: 0; }
+.ss-confirm { margin: 0; color: var(--muted); line-height: 1.5; }
+
+.ss-capturing { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(10, 12, 18, 0.28); animation: ss-in 0.15s ease; }
+.ss-capturing-card { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font-size: 13px; }
+@keyframes ss-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- editor ---------- */
+.ss-editor {
+  --ss-stage: color-mix(in srgb, var(--text) 9%, var(--surface-2));
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-feature-settings: "tnum" 1;
+  animation: ss-in 0.15s ease;
+}
+.ss-bar { flex: none; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.ss-title { display: flex; align-items: baseline; gap: 8px; flex: 1 1 0; min-width: 0; }
+.ss-title strong { flex: none; font-weight: 600; }
+.ss-title > span:not(.wk-badge) { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ss-title .wk-badge { align-self: center; flex: none; }
+
+.ss-tools { display: flex; align-items: center; gap: 10px; flex: none; }
+.ss-group { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 2px; border-radius: 8px; background: var(--surface-2); }
+.ss-group.plain { background: transparent; }
+.ss-tool {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.ss-tool:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.ss-tool.on { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(15, 20, 30, 0.08); }
+.ss-tool:disabled { opacity: 0.35; cursor: default; }
+.ss-tool:focus-visible, .ss-swatch:focus-visible, .ss-zoom-label:focus-visible { outline: 2px solid var(--a); outline-offset: 1px; }
+.ss-zoom-label { min-width: 46px; height: 28px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-size: 12px; font-weight: 500; cursor: pointer; }
+.ss-zoom-label:hover { background: var(--hover); }
+
+.ss-palette { display: inline-flex; align-items: center; gap: 6px; padding: 0 2px; transition: opacity 0.12s; }
+.ss-palette.muted { opacity: 0.35; }
+.ss-swatch { width: 18px; height: 18px; padding: 0; border: 1px solid color-mix(in srgb, var(--text) 28%, transparent); /* visible for black on the dark bar */ border-radius: 50%; cursor: pointer; }
+.ss-swatch.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+
+.ss-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1 1 0; }
+
+.ss-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--ss-stage); }
+.ss-canvas { position: absolute; inset: 0; pointer-events: none; }
+.ss-scroller { position: absolute; inset: 0; overflow: auto; }
+.ss-sizer { box-sizing: border-box; display: grid; place-items: center; width: max-content; height: max-content; min-width: 100%; min-height: 100%; }
+.ss-paper { position: relative; box-shadow: 0 0 0 1px rgba(10, 12, 18, 0.12), 0 10px 30px rgba(10, 12, 18, 0.18); touch-action: none; cursor: crosshair; }
+.ss-paper.tool-select { cursor: default; }
+.ss-paper.tool-text { cursor: text; }
+
+.ss-textbox {
+  position: absolute;
+  z-index: 2;
+  min-width: 3em;
+  margin: 0;
+  padding: 0 0 0 0.1em;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  outline: 1.5px dashed color-mix(in srgb, var(--a) 80%, transparent);
+  outline-offset: 3px;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  white-space: pre;
+  resize: none;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.ss-textbox::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+
+.ss-float, .ss-hint {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+.ss-float { top: 14px; padding: 6px 6px 6px 12px; border-radius: 10px; }
+.ss-float span { margin-right: 4px; color: var(--muted); font-size: 12px; }
+.ss-hint { bottom: 14px; max-width: calc(100% - 32px); min-height: 32px; padding: 4px 12px; border-radius: 16px; color: var(--muted); font-size: 12px; pointer-events: none; }
+.ss-hint .wk-btn { pointer-events: auto; }
+.ss-hint span { overflow: hidden; text-overflow: ellipsis; }
+.ss-hint .wk-btn { margin-right: -8px; color: var(--text); }
+
+/* These overlays sit over the toolbar's drag region: opt out, then make only the bar draggable. */
+.ss-editor, .ss-capturing, .ss-layer .wk-modal-backdrop { -webkit-app-region: no-drag; }
+.ss-bar { -webkit-app-region: drag; }
+.ss-bar button, .ss-tools, .ss-actions { -webkit-app-region: no-drag; }
+body.mac .ss-bar { padding-left: 84px; } /* room for the window buttons */
+
+@media (max-width: 1100px) {
+  .ss-title > span:not(.wk-badge) { display: none; }
+}
+@media (max-width: 900px) {
+  .ss-zoom { display: none; }
+}

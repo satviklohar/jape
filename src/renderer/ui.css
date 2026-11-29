@@ -1,0 +1,218 @@
+/* Shared design system for the React workspaces (Business, Developer, AI…).
+   Built on the theme tokens in src/ui/styles.css (--surface, --text, --muted, --border, --a …) so
+   light/dark mode and the accent colour apply automatically. Every class starts with wk-.
+
+   Principles: 13px UI text, tabular numbers, 30px controls, hairline borders instead of shadows,
+   neutral primary buttons, colour reserved for status and focus. */
+
+#workspace-root, .wk-host, .wk-host > * { height: 100%; }
+
+.wk-shell {
+  --wk-rail: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  --wk-line: color-mix(in srgb, var(--border) 75%, transparent);
+  --wk-hover: color-mix(in srgb, var(--text) 5%, transparent);
+  --wk-radius: 8px;
+  --wk-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  height: 100%;
+  font-size: 13px;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+/* ---------- section rail ---------- */
+.wk-rail { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid var(--wk-line); background: var(--wk-rail); overflow-y: auto; }
+.wk-rail-head { display: flex; align-items: center; gap: 9px; padding: 4px 8px 14px; font-size: 13.5px; }
+.wk-rail-logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--text); color: var(--surface); }
+.wk-rail-items { display: flex; flex-direction: column; gap: 1px; }
+.wk-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+}
+.wk-rail-item svg { flex: none; }
+.wk-rail-item span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-rail-item:hover { background: var(--wk-hover); color: var(--text); }
+.wk-rail-item.on { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--wk-line), 0 1px 2px rgba(15, 20, 30, 0.05); }
+.wk-rail-item.on svg { color: var(--a); }
+.wk-rail-count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--wk-hover); color: var(--muted); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.wk-rail-foot { margin-top: auto; padding: 12px 8px 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+/* ---------- header + content ---------- */
+.wk-main { display: flex; flex-direction: column; min-width: 0; overflow-y: auto; background: var(--surface); }
+.wk-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 16px 28px 14px; border-bottom: 1px solid var(--wk-line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); }
+.wk-header-text { min-width: 0; }
+.wk-crumbs { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+.wk-header h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.2px; }
+.wk-header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.wk-content { flex: 1; padding: 20px 28px 48px; }
+
+/* Legacy single-page layout (kept for screens without sections). */
+.wk-page { max-width: 1180px; margin: 0 auto; padding: 24px 28px 48px; font-size: 13px; }
+.wk-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.wk-page-head h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+.wk-page-head p { margin: 4px 0 0; }
+
+.wk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wk-muted { color: var(--muted); }
+.wk-small { font-size: 12px; }
+.wk-mono { font-family: var(--wk-mono, ui-monospace, Menlo, monospace); font-size: 12.5px; }
+
+/* ---------- sub-tabs (underline) ---------- */
+.wk-tabs { display: flex; gap: 18px; margin: 0 0 16px; border-bottom: 1px solid var(--wk-line, var(--border)); overflow-x: auto; }
+.wk-tabs button { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 0 9px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.wk-tabs button:hover { color: var(--text); }
+.wk-tabs button.on { color: var(--text); }
+.wk-tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text); }
+.wk-count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--wk-hover, var(--hover)); color: var(--muted); font-size: 11px; font-weight: 600; line-height: 17px; text-align: center; }
+
+/* ---------- cards and layout ---------- */
+.wk-card { border: 1px solid var(--wk-line, var(--border)); border-radius: 10px; background: var(--surface); padding: 14px 16px; }
+.wk-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin-bottom: 12px; }
+/* Selects and inputs in a card header sit next to small buttons: same 26px height. */
+.wk-card-head .wk-select, .wk-card-head .wk-input { width: auto; height: 26px; padding-left: 8px; border-radius: 6px; font-size: 12px; }
+.wk-card-head .wk-select { padding-right: 26px; background-position: right 8px center; }
+.wk-card-head h2 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.wk-grid { display: grid; gap: 12px; }
+/* Two columns when there's room, one when there isn't — fields never get squeezed. */
+.wk-grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.wk-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wk-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wk-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wk-row.end { justify-content: flex-end; }
+.wk-spacer { flex: 1; }
+.wk-stack { display: flex; flex-direction: column; gap: 12px; }
+
+.wk-stat { padding: 12px 14px; border: 1px solid var(--wk-line, var(--border)); border-radius: 10px; background: var(--surface); }
+.wk-stat span { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.wk-stat strong { display: block; margin-top: 6px; font-size: 20px; font-weight: 650; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+
+/* ---------- form controls ---------- */
+.wk-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.wk-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+.wk-input, .wk-select, .wk-textarea {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.wk-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wk-textarea { height: auto; min-height: 90px; padding: 8px 10px; resize: vertical; line-height: 1.5; }
+.wk-textarea.code, .wk-input.code { font-family: var(--wk-mono, ui-monospace, Menlo, monospace); font-size: 12.5px; }
+.wk-input::placeholder, .wk-textarea::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+.wk-input:hover, .wk-select:hover, .wk-textarea:hover { border-color: color-mix(in srgb, var(--text) 22%, var(--border)); }
+.wk-input:focus, .wk-select:focus, .wk-textarea:focus { outline: 0; border-color: var(--a); box-shadow: 0 0 0 3px var(--accent-soft); }
+.wk-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.wk-check input { accent-color: var(--a); }
+
+/* ---------- buttons ---------- */
+.wk-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 1px 1px rgba(15, 20, 30, 0.04);
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+.wk-btn svg { flex: none; }
+.wk-btn:hover:not(:disabled) { background: var(--wk-hover, var(--hover)); border-color: color-mix(in srgb, var(--text) 20%, var(--border)); }
+.wk-btn:disabled { opacity: 0.45; cursor: default; }
+.wk-btn:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+/* Primary actions are ink-coloured (dark in light mode, light in dark mode), like Linear/Vercel. */
+.wk-btn.primary { border-color: transparent; background: var(--text); color: var(--surface); box-shadow: none; }
+.wk-btn.primary:hover:not(:disabled) { background: var(--text); border-color: transparent; opacity: 0.86; }
+.wk-btn.danger { color: var(--danger); }
+.wk-btn.ghost { border-color: transparent; background: transparent; box-shadow: none; }
+.wk-btn.ghost:hover:not(:disabled) { background: var(--wk-hover, var(--hover)); border-color: transparent; }
+.wk-btn.small { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 6px; }
+.wk-btn.icon { width: 28px; height: 28px; padding: 0; }
+
+/* ---------- tables ---------- */
+.wk-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.wk-table th { position: sticky; top: 0; z-index: 1; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--wk-line, var(--border)); background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 500; text-align: left; white-space: nowrap; }
+.wk-table td { height: 42px; padding: 6px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); vertical-align: middle; }
+.wk-table tr:last-child td { border-bottom: 0; }
+.wk-table tr.clickable { cursor: pointer; }
+.wk-table tr.clickable:hover td { background: var(--wk-hover, var(--hover)); }
+.wk-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Status pills: a coloured dot and a label. */
+.wk-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid var(--wk-line, var(--border)); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.wk-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.wk-badge.green::before { background: #16a34a; }
+.wk-badge.blue::before { background: #2563eb; }
+.wk-badge.amber::before { background: #d97706; }
+.wk-badge.red::before { background: #dc2626; }
+.wk-badge.red { color: #b91c1c; border-color: color-mix(in srgb, #dc2626 30%, transparent); background: color-mix(in srgb, #dc2626 6%, var(--surface)); }
+[data-theme="dark"] .wk-badge.red { color: #fca5a5; }
+
+/* ---------- states ---------- */
+.wk-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); text-align: center; }
+.wk-empty-icon { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 4px; border: 1px solid var(--wk-line, var(--border)); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15, 20, 30, 0.05); }
+.wk-empty strong { color: var(--text); font-size: 14px; font-weight: 600; }
+.wk-empty p { margin: 0 0 8px; max-width: 420px; line-height: 1.5; }
+.wk-error { margin: 8px 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); font-size: 13px; }
+.wk-note { padding: 9px 12px; border: 1px solid var(--wk-line, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.wk-spinner-wrap { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.wk-spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--text); border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+/* ---------- code / output ---------- */
+.wk-pre { margin: 0; padding: 12px 14px; overflow: auto; max-height: 520px; border: 1px solid var(--wk-line, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); font-family: var(--wk-mono, ui-monospace, Menlo, monospace); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
+/* ---------- modal ---------- */
+.wk-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(10, 12, 18, 0.45); backdrop-filter: blur(2px); animation: drop-in 0.15s ease; font-size: 13px; font-feature-settings: "tnum" 1; }
+.wk-modal { width: min(560px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 24px 60px rgba(10, 12, 18, 0.3); }
+.wk-modal.wide { width: min(880px, 100%); }
+.wk-modal > header { margin: 0; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--border); }
+.wk-modal > header h2 { font-size: 14px; }
+.wk-modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.wk-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 40%, var(--surface)); border-radius: 0 0 12px 12px; }
+
+@media (max-width: 980px) {
+  .wk-shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .wk-rail { flex-direction: row; align-items: center; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--wk-line); overflow-x: auto; }
+  .wk-rail-head { padding: 0 8px 0 0; }
+  .wk-rail-head strong, .wk-rail-foot { display: none; }
+  .wk-rail-items { flex-direction: row; }
+  .wk-rail-item { flex: none; }
+  .wk-header, .wk-content { padding-left: 16px; padding-right: 16px; }
+  .wk-grid.two, .wk-grid.three, .wk-grid.four { grid-template-columns: 1fr; }
+}

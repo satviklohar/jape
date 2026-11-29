@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jape</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="gen/workspaces.css">
+</head>
+<body>
+  <!-- Hovering the left edge while the sidebar is hidden peeks it in, like Arc. -->
+  <div id="peek-zone" class="peek-zone"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-head drag">
+      <button id="collapse-btn" class="icon-btn no-drag" title="Hide sidebar (⌘S)">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
+      </button>
+    </div>
+
+    <button id="command-btn" class="command-trigger">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <span>Search or command</span>
+      <kbd>⌘K</kbd>
+    </button>
+
+    <!-- Main sections. Home/Projects/Business/Developer/AI open full workspaces; the rest open panels. -->
+    <nav class="side-nav" aria-label="Sections">
+      <button class="nav-item" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5v10h12v-10"/></svg><span>Home</span></button>
+      <button class="nav-item" data-nav="workspace" data-workspace="business" data-section="projects"><svg viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Projects</span></button>
+      <button class="nav-item" data-nav="workspace" data-workspace="business"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2M3.5 13h17"/></svg><span>Business</span></button>
+      <button class="nav-item" data-nav="workspace" data-workspace="developer"><svg viewBox="0 0 24 24"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></svg><span>Developer</span></button>
+      <button class="nav-item" data-nav="workspace" data-workspace="security"><svg viewBox="0 0 24 24"><path d="M12 3.5L5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg><span>Security</span></button>
+      <button class="nav-item" data-nav="workspace" data-workspace="ai"><svg viewBox="0 0 24 24"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span>AI Assistant</span></button>
+      <div class="nav-row">
+        <button class="nav-chip" data-panel="bookmarks" title="Bookmarks (⇧⌘B)"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/></svg></button>
+        <button class="nav-chip" data-panel="history" title="History (⌘Y)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+        <button id="downloads-btn" class="nav-chip" data-panel="downloads" title="Downloads (⇧⌘J)"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span class="badge-dot"></span></button>
+        <button class="nav-chip" data-workspace="passwords" title="Passwords"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4M16 7l2.5 2.5M14 9l2 2"/></svg></button>
+        <button class="nav-chip" data-panel="settings" title="Settings (⌘,)"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      </div>
+    </nav>
+
+    <!-- Spaces: separate sets of tabs. The switcher appears once there's more than one space. -->
+    <div id="space-bar" class="space-bar" role="tablist" aria-label="Spaces" hidden></div>
+
+    <div id="pinned" class="pinned-grid"></div>
+
+    <div class="tabs-head">
+      <span>Tabs</span>
+      <span class="tabs-head-actions">
+        <button id="new-space-btn" class="tidy-btn space-new-btn" title="New space: a separate set of tabs, like Work or Personal" aria-label="New space">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5l8 4-8 4-8-4z"/><path d="M4 12.5l8 4 8-4"/><path d="M4 16.5l8 4 8-4"/></svg>
+        </button>
+        <button id="tidy-btn" class="tidy-btn" title="Tidy: close duplicate tabs (⇧⌘K)">
+          <svg viewBox="0 0 24 24"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+          Tidy
+        </button>
+      </span>
+    </div>
+    <button id="new-tab-btn" class="new-tab-btn">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      New Tab
+    </button>
+    <button id="new-private-btn" class="new-tab-btn private-btn" title="Browse without saving history, cookies or passwords">
+      <svg viewBox="0 0 24 24"><circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14.5h4M3 13l2.5-6h3M21 13l-2.5-6h-3"/></svg>
+      New Private Tab
+    </button>
+    <ul id="tab-list" class="tab-list"></ul>
+
+    <div class="sidebar-foot">
+      <button id="profile-btn" class="avatar" title="Account"></button>
+      <button id="identity-btn" class="identity-btn" title="Identity for new tabs" aria-haspopup="menu">
+        <span class="identity-dot"></span>
+        <span id="identity-name" class="ellipsis">Personal</span>
+        <svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg>
+      </button>
+    </div>
+    <div id="identity-menu" class="identity-menu" role="menu" hidden></div>
+    <div id="space-menu" class="identity-menu space-menu" role="dialog" aria-label="Space" hidden></div>
+    <div id="tools-menu" class="identity-menu tools-menu" role="menu" hidden></div>
+  </aside>
+
+  <div class="main">
+    <div class="card">
+      <header class="toolbar drag">
+        <div class="btn-group no-drag">
+          <button id="expand-btn" class="icon-btn" title="Show sidebar (⌘S)">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
+          </button>
+          <button id="back-btn" class="icon-btn" title="Back (⌘[)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button id="forward-btn" class="icon-btn" title="Forward (⌘])" disabled>
+            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <button id="reload-btn" class="icon-btn" title="Reload (⌘R)">
+            <svg class="icon-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/><path d="M20 3.5v5h-5"/></svg>
+            <svg class="icon-stop" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="address-form" class="address no-drag" autocomplete="off">
+          <button type="button" id="site-info-btn" class="addr-icon" title="Site information">
+            <svg class="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg>
+            <svg class="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <span class="spinner"></span>
+          </button>
+          <input id="address" type="text" spellcheck="false" placeholder="Search or enter address">
+          <span id="identity-chip" class="chip identity-chip" hidden></span>
+          <button id="zoom-btn" type="button" class="chip" title="Reset zoom (⌘0)" hidden></button>
+          <button id="shield-btn" type="button" class="chip shield" title="Ads & trackers blocked on this page">
+            <svg viewBox="0 0 24 24"><path d="M12 3.5L5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z"/></svg>
+            <span id="shield-count">0</span>
+          </button>
+          <button id="star-btn" type="button" class="icon-btn small star" title="Bookmark this page (⌘D)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+          </button>
+        </form>
+
+        <div class="btn-group no-drag">
+          <button id="notes-btn" class="icon-btn" data-panel="notes" title="Page Notes (⌘E)">
+            <svg viewBox="0 0 24 24"><path d="M5 4.5h10l4 4v11H5z"/><path d="M15 4.5v4h4"/><path d="M8.5 12.5h7M8.5 16h5"/></svg>
+            <span class="badge-dot"></span>
+          </button>
+          <button id="split-btn" class="icon-btn" title="Split view (⌘\)">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg>
+          </button>
+          <button id="tools-btn" class="icon-btn" title="Tools" aria-haspopup="menu">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+          </button>
+          <button id="focus-btn" class="icon-btn" title="Focus mode (⇧⌘F)" hidden>
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+          <button id="theme-btn" class="icon-btn" title="Toggle dark mode (⇧⌘D)">
+            <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 13.2A8 8 0 1 1 10.8 4a6.2 6.2 0 0 0 9.2 9.2z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          </button>
+        </div>
+        <div class="progress" aria-hidden="true"></div>
+      </header>
+
+      <div id="find-bar" class="find-bar" hidden>
+        <input id="find-input" type="text" placeholder="Find in page" spellcheck="false">
+        <span id="find-count" class="find-count"></span>
+        <button id="find-prev" class="icon-btn small" title="Previous (⇧⌘G)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button id="find-next" class="icon-btn small" title="Next (⌘G)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="find-close" class="icon-btn small" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+
+      <main id="content" class="content">
+        <!-- one <webview> per awake tab is added here -->
+        <div class="split-divider" aria-hidden="true"></div>
+
+        <section id="start-page" class="start-page">
+          <div class="start-inner">
+            <div class="greeting">
+              <img src="logo.svg" alt="" class="logo-mark">
+              <div>
+                <h1 id="greeting-text">Hello</h1>
+                <p id="greeting-date" class="muted"></p>
+              </div>
+            </div>
+            <form id="search-form" class="search" autocomplete="off">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+              <input id="search" type="text" spellcheck="false" placeholder="Search the web or type a URL">
+              <kbd>⌘K for everything</kbd>
+            </form>
+            <div id="quick-links" class="tiles"></div>
+
+            <div class="cards">
+              <section class="info-card">
+                <header>
+                  <h2>Site Time today</h2>
+                  <span id="time-total" class="muted small"></span>
+                </header>
+                <ul id="time-list" class="time-list"></ul>
+              </section>
+              <section class="info-card">
+                <header><h2>Jump back in</h2></header>
+                <ul id="recent-list" class="link-list"></ul>
+              </section>
+            </div>
+            <section class="info-card wide-card">
+              <header><h2>Bookmarks</h2></header>
+              <ul id="home-bookmarks" class="link-list grid"></ul>
+            </section>
+          </div>
+        </section>
+
+        <!-- Full-page workspaces (Business, Developer, AI…), rendered by React from src/renderer. -->
+        <section id="workspace-view" class="workspace-view"><div id="workspace-root"></div></section>
+
+        <!-- What a private tab shows before you go anywhere (like Chrome's Incognito page). -->
+        <section id="private-page" class="private-page">
+          <div class="private-inner">
+            <span class="private-mark"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14.5h4M3 13l2.5-6h3M21 13l-2.5-6h-3"/></svg></span>
+            <h1>You're browsing privately</h1>
+            <p class="muted">Pages you open in private tabs leave no trace in Jape once you close your last private tab.</p>
+            <form id="private-search-form" class="search private-search" autocomplete="off">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+              <input id="private-search" type="text" spellcheck="false" placeholder="Search privately or type a URL">
+            </form>
+            <div class="private-facts">
+              <section>
+                <h2>Jape won't save</h2>
+                <ul>
+                  <li>Your browsing history or Site Time</li>
+                  <li>Cookies and site data, after the last private tab closes</li>
+                  <li>Passwords, or fill in saved ones</li>
+                  <li>Private tabs when you quit and reopen Jape</li>
+                </ul>
+              </section>
+              <section>
+                <h2>Still visible to</h2>
+                <ul>
+                  <li>Websites you visit, including the ones you sign in to</li>
+                  <li>Your employer or school, and your internet provider</li>
+                  <li>Anyone using this Mac, for files you download or bookmarks you add</li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section id="error-page" class="error-page" hidden>
+          <div class="error-inner">
+            <svg viewBox="0 0 24 24" class="error-icon"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>
+            <h2 id="error-title">This page couldn't be loaded</h2>
+            <p id="error-detail" class="muted"></p>
+            <div class="row">
+              <button id="retry-btn" class="primary">Try again</button>
+              <button id="error-home-btn" class="secondary">Go home</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel" data-name="history">
+          <div class="panel-head">
+            <h2>History</h2>
+            <button class="icon-btn small panel-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="panel-tools">
+            <input id="history-search" class="field" type="search" placeholder="Search history" spellcheck="false">
+          </div>
+          <div class="panel-body"><div id="history-list"></div></div>
+          <div class="panel-foot"><button id="clear-history-btn" class="secondary danger">Clear all history</button></div>
+        </aside>
+
+        <aside class="panel" data-name="bookmarks">
+          <div class="panel-head">
+            <h2>Bookmarks</h2>
+            <button class="icon-btn small panel-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="panel-body"><ul id="panel-bookmarks" class="link-list"></ul></div>
+        </aside>
+
+        <aside class="panel" data-name="downloads">
+          <div class="panel-head">
+            <h2>Downloads</h2>
+            <button class="icon-btn small panel-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="panel-tools download-tools">
+            <input id="download-search" class="field" type="search" placeholder="Search downloads" spellcheck="false">
+            <div id="download-filter" class="segmented download-filter" role="group" aria-label="Show">
+              <button data-filter="all" class="selected">All</button>
+              <button data-filter="active">In progress</button>
+              <button data-filter="done">Completed</button>
+              <button data-filter="failed">Failed</button>
+            </div>
+          </div>
+          <div class="panel-body"><ul id="download-list" class="download-list"></ul></div>
+          <div class="panel-foot download-foot">
+            <button id="open-downloads-btn" class="secondary">Open Downloads folder</button>
+            <button id="clear-downloads-btn" class="secondary" title="Removes finished downloads from this list. Files stay in Downloads.">Clear list</button>
+          </div>
+        </aside>
+
+        <aside class="panel" data-name="notes">
+          <div class="panel-head">
+            <h2>Page Notes</h2>
+            <button class="icon-btn small panel-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="panel-body">
+            <p class="muted small">Notes stick to a website. Come back to it later and they'll be waiting here.</p>
+            <label class="notes-host" id="notes-host"></label>
+            <textarea id="notes-text" class="field" rows="10" placeholder="Write anything: ideas, to-dos, what you were looking for…"></textarea>
+            <p id="notes-saved" class="muted small"></p>
+            <h3 class="sub-head">All notes</h3>
+            <ul id="notes-list" class="link-list"></ul>
+          </div>
+        </aside>
+
+        <aside class="panel" data-name="settings">
+          <div class="panel-head">
+            <h2>Settings</h2>
+            <button class="icon-btn small panel-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="panel-body settings">
+            <h3 class="sub-head">Appearance</h3>
+            <div class="setting">
+              <span>Theme</span>
+              <div class="segmented theme-choice" id="theme-choice">
+                <button data-value="system">Auto</button>
+                <button data-value="light">Light</button>
+                <button data-value="dark">Dark</button>
+              </div>
+            </div>
+            <div class="setting">
+              <span>Color</span>
+              <div class="swatches accent-choice" id="accent-choice">
+                <button data-value="sunset" title="Sunset"></button>
+                <button data-value="ocean" title="Ocean"></button>
+                <button data-value="forest" title="Forest"></button>
+                <button data-value="grape" title="Grape"></button>
+                <button data-value="mono" title="Graphite"></button>
+              </div>
+            </div>
+
+            <h3 class="sub-head">Search</h3>
+            <div class="setting">
+              <span>Search engine</span>
+              <select id="engine-choice" class="field select">
+                <option value="google">Google</option>
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="bing">Bing</option>
+                <option value="brave">Brave Search</option>
+                <option value="ecosia">Ecosia</option>
+                <option value="startpage">Startpage</option>
+                <option value="yahoo">Yahoo</option>
+                <option value="qwant">Qwant</option>
+                <option value="mojeek">Mojeek</option>
+              </select>
+            </div>
+            <div class="shortcut-help muted small">
+              Shortcuts: type a keyword before your search, e.g. <b>yt</b> lofi beats, <b>wiki</b> Paris, <b>gh</b> electron.
+            </div>
+            <ul id="shortcut-list" class="shortcut-list"></ul>
+            <form id="shortcut-form" class="shortcut-form" autocomplete="off">
+              <input id="shortcut-key" class="field" placeholder="Keyword" maxlength="12" spellcheck="false" aria-label="Shortcut keyword">
+              <input id="shortcut-name" class="field" placeholder="Name" maxlength="40" aria-label="Shortcut name">
+              <input id="shortcut-url" class="field" placeholder="https://site.com/search?q=%s" spellcheck="false" aria-label="Search address with %s">
+              <button type="submit" class="secondary">Add shortcut</button>
+            </form>
+
+            <h3 class="sub-head">Privacy</h3>
+            <label class="setting toggle">
+              <span>Block ads &amp; trackers<small>Pages load faster and follow you less.</small></span>
+              <input type="checkbox" id="adblock-toggle"><i></i>
+            </label>
+            <button id="settings-clear-btn" class="secondary danger">Clear history &amp; Site Time</button>
+
+            <h3 class="sub-head">Tabs</h3>
+            <label class="setting toggle">
+              <span>Sleep inactive tabs<small id="sleep-help">Tabs unused for 10 minutes rest to save memory and battery.</small></span>
+              <input type="checkbox" id="sleep-toggle"><i></i>
+            </label>
+            <div class="setting">
+              <span>Sleep tabs after</span>
+              <select id="sleep-after" class="field select">
+                <option value="5">5 minutes</option>
+                <option value="10">10 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">1 hour</option>
+              </select>
+            </div>
+            <label class="setting toggle">
+              <span>Reopen tabs on launch</span>
+              <input type="checkbox" id="restore-toggle"><i></i>
+            </label>
+
+            <h3 class="sub-head">Default browser</h3>
+            <div class="setting">
+              <span id="default-browser-text">Checking…<small></small></span>
+              <button id="default-browser-btn" class="secondary" hidden>Make default</button>
+            </div>
+
+            <h3 class="sub-head">Identities</h3>
+            <p class="muted small">Each identity has its own logins, cookies and site data, so work, personal and client accounts never mix. New tabs open in the identity picked at the bottom of the sidebar.</p>
+            <ul id="identity-list" class="identity-list"></ul>
+            <button id="add-identity-btn" class="secondary">Add identity</button>
+
+            <h3 class="sub-head">Account</h3>
+            <div class="setting">
+              <span class="account-id">
+                <span id="settings-avatar" class="avatar"></span>
+                <span class="ellipsis"><b id="settings-name"></b><small id="settings-email"></small></span>
+              </span>
+              <button id="sign-out-btn" class="secondary">Sign out</button>
+            </div>
+            <button id="link-google-btn" class="google-btn compact" hidden>
+              <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              Link your Google account
+            </button>
+          </div>
+        </aside>
+
+        <div id="status-url" class="status-url"></div>
+        <div id="toast" class="toast" role="status"></div>
+      </main>
+    </div>
+  </div>
+
+  <button id="focus-exit" class="focus-exit">Exit focus mode <kbd>⇧⌘F</kbd></button>
+
+  <div id="palette" class="palette-backdrop" hidden>
+    <div class="palette" role="dialog" aria-label="Command bar">
+      <div class="palette-input">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="palette-input" type="text" spellcheck="false" placeholder="Search tabs, history, bookmarks — or type a command or a sum">
+      </div>
+      <ul id="palette-results" class="palette-results"></ul>
+      <div class="palette-foot muted small"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+    </div>
+  </div>
+
+  <!-- First-run setup. Each step is a <section>; features.js moves between them. -->
+  <div id="welcome" class="welcome" hidden>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="welcome-card setup" role="dialog" aria-label="Set up Jape">
+      <ol id="setup-dots" class="setup-dots" aria-hidden="true"></ol>
+
+      <section class="setup-step" data-step="welcome">
+        <img src="logo.svg" alt="" class="welcome-logo">
+        <h1>Welcome to Jape</h1>
+        <p class="muted">A fast, private browser built on Chromium. Let's get you set up — it takes less than a minute.</p>
+        <ul class="setup-perks">
+          <li><span>1</span>Link your Google account</li>
+          <li><span>2</span>Pick a look you like</li>
+          <li><span>3</span>Choose search &amp; privacy</li>
+        </ul>
+        <div class="setup-actions single">
+          <button class="primary brand" data-setup="next">Get started</button>
+        </div>
+      </section>
+
+      <section class="setup-step" data-step="account" hidden>
+        <h1>Link your Google account</h1>
+        <p class="muted">Sign in once and you're signed in to Gmail, YouTube, Drive and every Google site in Jape.</p>
+
+        <button id="google-found" class="account-found" hidden>
+          <span id="google-found-avatar" class="avatar"></span>
+          <span class="ellipsis"><b id="google-found-name"></b><small id="google-found-email"></small></span>
+          <span class="account-found-go">Continue</span>
+        </button>
+
+        <button id="google-btn" class="google-btn">
+          <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span id="google-btn-text">Sign in with Google</span>
+        </button>
+        <p id="google-error" class="welcome-error" role="alert"></p>
+
+        <div class="or-divider"><span>or use any email</span></div>
+        <form id="welcome-form" class="welcome-form" novalidate>
+          <input id="welcome-email" type="email" placeholder="you@example.com" autocomplete="email" spellcheck="false">
+          <button type="submit" class="secondary">Continue with email</button>
+        </form>
+        <p id="welcome-error" class="welcome-error" role="alert"></p>
+        <p class="muted small">Your account details stay on this computer.</p>
+      </section>
+
+      <section class="setup-step" data-step="look" hidden>
+        <h1>Make it yours</h1>
+        <p class="muted">You can change these any time in Settings.</p>
+        <div class="setup-field">
+          <span>Theme</span>
+          <div class="theme-cards theme-choice">
+            <button data-value="system"><i class="theme-preview auto"></i>Auto</button>
+            <button data-value="light"><i class="theme-preview light"></i>Light</button>
+            <button data-value="dark"><i class="theme-preview dark"></i>Dark</button>
+          </div>
+        </div>
+        <div class="setup-field">
+          <span>Color</span>
+          <div class="swatches big accent-choice">
+            <button data-value="sunset" title="Sunset"></button>
+            <button data-value="ocean" title="Ocean"></button>
+            <button data-value="forest" title="Forest"></button>
+            <button data-value="grape" title="Grape"></button>
+            <button data-value="mono" title="Graphite"></button>
+          </div>
+        </div>
+        <div class="setup-actions">
+          <button class="secondary" data-setup="back">Back</button>
+          <button class="primary brand" data-setup="next">Continue</button>
+        </div>
+      </section>
+
+      <section class="setup-step" data-step="prefs" hidden>
+        <h1>Search &amp; privacy</h1>
+        <p class="muted">What should the address bar search with?</p>
+        <div id="setup-engines" class="engine-cards">
+          <button data-value="google">Google</button>
+          <button data-value="duckduckgo">DuckDuckGo</button>
+          <button data-value="bing">Bing</button>
+          <button data-value="brave">Brave Search</button>
+        </div>
+        <div class="settings setup-toggles">
+          <label class="setting toggle">
+            <span>Block ads &amp; trackers<small>Pages load faster and follow you less.</small></span>
+            <input type="checkbox" id="setup-adblock"><i></i>
+          </label>
+          <label class="setting toggle">
+            <span>Reopen tabs on launch<small>Pick up right where you left off.</small></span>
+            <input type="checkbox" id="setup-restore"><i></i>
+          </label>
+        </div>
+        <div class="setup-actions">
+          <button class="secondary" data-setup="back">Back</button>
+          <button class="primary brand" data-setup="next">Continue</button>
+        </div>
+      </section>
+
+      <section class="setup-step" data-step="done" hidden>
+        <span id="done-avatar" class="avatar huge"></span>
+        <h1 id="done-title">You're all set</h1>
+        <ul id="done-summary" class="done-summary"></ul>
+        <div class="setup-actions single">
+          <button class="primary brand" data-setup="finish">Start browsing</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Floating React UI (e.g. "Save password?"), rendered by src/renderer/overlays. -->
+  <div id="overlay-root"></div>
+
+  <script src="util.js"></script>
+  <script src="tabs.js"></script>
+  <script src="features.js"></script>
+  <script src="app.js"></script>
+  <script src="gen/workspaces.js"></script>
+</body>
+</html>

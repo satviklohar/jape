@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "date": "2026-11-29",
+  "repo": "satviklohar/jape",
+  "files": [
+    {
+      "platform": "android",
+      "arch": "universal",
+      "kind": "apk",
+      "file": "Jape-Android-1.1.0.apk",
+      "size": 2336592,
+      "sha256": "865557ed80d2f9e12867c653f6561411123499b578e83088aa6444e519f449c8",
+      "version": "1.1.0"
+    }
+  ]
+}

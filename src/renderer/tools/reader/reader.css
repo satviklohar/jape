@@ -1,0 +1,125 @@
+/* Reader view overlay. Builds on ui.css (wk-*). The bar follows the reader theme, not the app's. */
+
+.rd-overlay {
+  --rd-bg: #ffffff;
+  --rd-bar: rgba(255, 255, 255, 0.92);
+  --rd-text: #1d1f24;
+  --rd-muted: #6b7180;
+  --rd-line: #e4e6eb;
+  --rd-hover: rgba(20, 24, 33, 0.06);
+  --rd-seg-on: #ffffff;
+  --rd-seg-track: #f0f1f4;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background: var(--rd-bg);
+  color: var(--rd-text);
+  font-size: 13px;
+  font-feature-settings: "tnum" 1;
+  animation: rd-in 0.16s ease;
+  outline: none;
+}
+.rd-theme-sepia {
+  --rd-bg: #f7f0e1;
+  --rd-bar: rgba(247, 240, 225, 0.94);
+  --rd-text: #3b2f22;
+  --rd-muted: #7d6c57;
+  --rd-line: #e4d8c0;
+  --rd-hover: rgba(59, 47, 34, 0.07);
+  --rd-seg-on: #fffaf0;
+  --rd-seg-track: #ece2cc;
+}
+.rd-theme-dark {
+  --rd-bg: #18191d;
+  --rd-bar: rgba(24, 25, 29, 0.94);
+  --rd-text: #dcdde2;
+  --rd-muted: #9a9ea9;
+  --rd-line: #2e3037;
+  --rd-hover: rgba(255, 255, 255, 0.07);
+  --rd-seg-on: #34363e;
+  --rd-seg-track: #24262c;
+}
+@keyframes rd-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.rd-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 52px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--rd-line);
+  background: var(--rd-bar);
+  backdrop-filter: blur(12px);
+  -webkit-app-region: drag; /* the window can still be moved by its top bar */
+}
+.rd-title { display: flex; align-items: center; gap: 10px; flex: 1 1 0; min-width: 0; }
+.rd-logo { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--rd-text); color: var(--rd-bg); }
+.rd-title-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.rd-title-text strong { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.rd-title-text span { flex: none; color: var(--rd-muted); font-size: 12px; }
+.rd-title-text span::before { content: "·"; margin-right: 8px; }
+
+.rd-controls { display: flex; align-items: center; gap: 8px; flex: none; }
+.rd-group { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 2px; border-radius: 8px; background: var(--rd-seg-track); }
+.rd-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--rd-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.rd-seg:hover:not(:disabled) { color: var(--rd-text); }
+.rd-seg.on { background: var(--rd-seg-on); color: var(--rd-text); box-shadow: 0 1px 2px rgba(15, 20, 30, 0.12); }
+.rd-seg:disabled { opacity: 0.4; cursor: default; }
+.rd-seg:focus-visible, .rd-swatch:focus-visible { outline: 2px solid var(--a, #2563eb); outline-offset: 1px; }
+.rd-serif { font-family: "Iowan Old Style", Charter, Georgia, serif; font-size: 13px; }
+.rd-size { min-width: 22px; color: var(--rd-text); font-size: 12px; font-weight: 600; text-align: center; }
+
+.rd-swatches { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; }
+.rd-swatch { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 50%; cursor: pointer; }
+.rd-swatch.on { box-shadow: 0 0 0 2px var(--rd-bg), 0 0 0 4px var(--rd-text); }
+.rd-swatch-light { background: #ffffff; }
+.rd-swatch-sepia { background: #f1e5cc; }
+.rd-swatch-dark { background: #1f2026; border-color: rgba(255, 255, 255, 0.2); }
+
+.rd-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex: 1 1 0; }
+.rd-overlay .rd-btn { color: var(--rd-text); }
+.rd-overlay .rd-btn:hover:not(:disabled) { background: var(--rd-hover); }
+
+.rd-body { position: relative; flex: 1; min-height: 0; }
+.rd-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--rd-bg); }
+.rd-center { display: grid; place-items: center; height: 100%; padding: 24px; }
+.rd-overlay .wk-spinner-wrap { color: var(--rd-muted); }
+.rd-overlay .wk-spinner { border-color: var(--rd-line); border-top-color: var(--rd-text); }
+.rd-message { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 420px; text-align: center; }
+.rd-message-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 6px; border: 1px solid var(--rd-line); border-radius: 10px; color: var(--rd-text); }
+.rd-message strong { font-size: 15px; font-weight: 600; }
+.rd-message p { margin: 0 0 12px; color: var(--rd-muted); line-height: 1.5; }
+.rd-message-actions { display: flex; gap: 8px; }
+.rd-overlay .wk-btn:not(.ghost):not(.primary) { border-color: var(--rd-line); background: transparent; color: var(--rd-text); }
+.rd-overlay .wk-btn.primary { background: var(--rd-text); color: var(--rd-bg); }
+
+/* The overlay sits over the toolbar's drag region: opt out, then make only the bar draggable. */
+.rd-overlay { -webkit-app-region: no-drag; }
+.rd-bar button, .rd-controls, .rd-actions { -webkit-app-region: no-drag; }
+body.mac .rd-bar { padding-left: 84px; } /* room for the window buttons */
+
+@media (max-width: 900px) {
+  .rd-title-text span { display: none; }
+  .rd-actions .wk-btn.small { display: none; }
+}
+@media (max-width: 700px) {
+  .rd-group[aria-label="Line width"] { display: none; }
+}

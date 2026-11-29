@@ -1,0 +1,66 @@
+# Publishes website/ to the gh-pages branch (GitHub Pages), with the download list rebuilt from the
+# published GitHub Release so every button points at a file that exists. Runs when the website
+# changes on main, after each release (called by release.yml), or by hand from the Actions tab.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', 'scripts/site-manifest.mjs', '.github/workflows/pages.yml']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download list from the published release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/site-manifest.mjs ${{ inputs.tag && format('--tag {0}', inputs.tag) || '' }}
+
+      - name: Check every download link
+        run: |
+          node -e '
+            const m = require("./website/downloads/downloads.json");
+            (async () => {
+              let bad = 0;
+              for (const f of m.files) {
+                const url = /^https:/.test(f.file) ? f.file : null;
+                if (!url) { console.log("site   ", f.file, require("fs").statSync("website/downloads/" + f.file).size, "bytes"); continue; }
+                const res = await fetch(url, { method: "HEAD", redirect: "follow" });
+                console.log(res.status, url);
+                if (!res.ok) bad++;
+              }
+              if (bad) { console.error(bad + " download link(s) failed"); process.exit(1); }
+            })();'
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: ./website
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_message: Publish the website

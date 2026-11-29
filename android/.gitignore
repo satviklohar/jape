@@ -1,0 +1,16 @@
+# Build output and local machine files
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+.kotlin/
+
+# Signing secrets: NEVER commit these. Back them up somewhere safe instead (see PLAY_STORE.md).
+keystore/
+*.jks
+*.keystore
+keystore.properties

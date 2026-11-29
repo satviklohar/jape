@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jape</string>
+    <string name="search_with_jape">Search with Jape</string>
+    <string name="open_in_jape">Open in Jape</string>
+</resources>

@@ -1,0 +1,34 @@
+/* "Keep or discard?" card for risky downloads (DownloadWarning.tsx). Bottom-right, above the page,
+   clear of the prompts under the toolbar, the status bubble (bottom-left) and toasts (bottom-centre). */
+.dl-warning {
+  --dl-tone: #b45309;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  animation: dl-warning-in 0.16s ease;
+}
+[data-theme="dark"] .dl-warning { --dl-tone: #fbbf24; }
+.dl-warning header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dl-warning-icon { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--dl-tone) 14%, transparent); color: var(--dl-tone); }
+.dl-warning-file { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.dl-warning-file strong { overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dl-warning-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-warning-count { flex: none; padding: 2px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.dl-warning p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.dl-warning p strong { font-weight: 600; }
+.dl-warning footer { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+@keyframes dl-warning-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .dl-warning { animation: none; } }

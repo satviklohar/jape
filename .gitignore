@@ -1,5 +1,20 @@
-# Installers are attached to GitHub Releases (too big for git); only the manifest lives here.
-downloads/*
-!downloads/downloads.json
+# Dependencies and build output
+node_modules/
+dist/
+out/
+src/ui/gen/
+*.log
+
+# Local machine files
 .DS_Store
-!downloads/*.apk
+.backups/
+.claude/
+.env
+.env.*
+
+# Signing secrets: never commit (also covered by android/.gitignore)
+*.jks
+*.keystore
+keystore.properties
+android/keystore/
+android/local.properties
