@@ -179,6 +179,80 @@
     counters.forEach((el) => io.observe(el));
   }
 
+  /* ================= 3D: the logo and cards follow the pointer, the feature carousel turns ================= */
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hero3d = $('[data-hero3d]');
+  const logoTilt = $('[data-logo-tilt]');
+  if (hero3d && logoTilt && finePointer && !reduceMotion) {
+    hero3d.addEventListener('pointermove', (e) => {
+      const r = logoTilt.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth;
+      const dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      logoTilt.style.setProperty('--ry', `${(dx * 60).toFixed(2)}deg`);
+      logoTilt.style.setProperty('--rx', `${(-dy * 45).toFixed(2)}deg`);
+    });
+    hero3d.addEventListener('pointerleave', () => { logoTilt.style.removeProperty('--rx'); logoTilt.style.removeProperty('--ry'); });
+  }
+  if (finePointer && !reduceMotion) {
+    for (const card of $$('[data-tilt]')) {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        card.classList.add('tilting');
+        card.style.setProperty('--ry', `${((x - 0.5) * 12).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+        card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('tilting');
+        for (const p of ['--rx', '--ry', '--mx', '--my']) card.style.removeProperty(p);
+      });
+    }
+  }
+
+  const carousel = $('[data-carousel]');
+  if (carousel) {
+    const ring = $('[data-ring]', carousel);
+    const slides = $$('.slide', ring);
+    const caption = $('[data-caption-out]', carousel);
+    const n = slides.length;
+    let index = 0;
+    let turns = 0; // keeps growing, so the ring always turns the short way round
+    const show = (i) => {
+      const target = ((i % n) + n) % n;
+      let d = (target - index + n) % n;
+      if (d > n / 2) d -= n;
+      turns += d;
+      index = target;
+      ring.style.setProperty('--angle', `${(-turns * 360) / n}deg`);
+      slides.forEach((s, j) => s.classList.toggle('active', j === index));
+      if (caption) caption.textContent = slides[index].dataset.caption;
+    };
+    if (reduceMotion) {
+      carousel.classList.add('flat');
+    } else {
+      let timer = 0;
+      let paused = false;
+      let visible = false;
+      const stop = () => { clearInterval(timer); timer = 0; };
+      const start = () => { stop(); if (!paused && visible && !document.hidden) timer = setInterval(() => show(index + 1), 3600); };
+      $('[data-prev]', carousel).addEventListener('click', () => { show(index - 1); start(); });
+      $('[data-next]', carousel).addEventListener('click', () => { show(index + 1); start(); });
+      slides.forEach((s, j) => s.addEventListener('click', () => { show(j); start(); }));
+      carousel.addEventListener('pointerenter', () => { paused = true; stop(); });
+      carousel.addEventListener('pointerleave', () => { paused = false; start(); });
+      carousel.addEventListener('focusin', () => { paused = true; stop(); });
+      carousel.addEventListener('focusout', () => { paused = false; start(); });
+      document.addEventListener('visibilitychange', start);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { threshold: 0.3 }).observe(carousel);
+      }
+      show(0);
+    }
+  }
+
   /* ================= workspace tabs ================= */
   const tablist = $('[data-tabs]');
   if (tablist) {
