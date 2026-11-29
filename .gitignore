@@ -2,3 +2,4 @@
 downloads/*
 !downloads/downloads.json
 .DS_Store
+!downloads/*.apk

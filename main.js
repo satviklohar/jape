@@ -382,9 +382,9 @@
   function recommend(manifest, dev) {
     const files = manifest ? manifest.files : [];
     const of = (p) => files.filter((f) => f.platform === p);
-    const pref = (list) => list.find((f) => f.kind === 'dmg' || f.kind === 'exe') || list[0];
+    const pref = (list) => list.find((f) => f.kind === 'dmg' || f.kind === 'exe' || f.kind === 'apk') || list[0];
     if (dev.os === 'ios') return { type: 'ios' };
-    if (dev.os === 'android') return { type: 'play' };
+    if (dev.os === 'android' && !files.some((f) => f.platform === 'android')) return { type: 'play' };
     const list = of(dev.os === 'chromeos' ? 'linux' : dev.os);
     if (!PLATFORM_NAMES[dev.os]) return { type: 'unknown' };
     if (!list.length) return { type: 'soon', os: dev.os };
@@ -411,6 +411,11 @@
       'Open the downloaded <strong>.dmg</strong> and drag <strong>Jape</strong> into <strong>Applications</strong>.',
       'Jape isn\'t notarized by Apple yet, so macOS blocks the first launch. On macOS 14 or earlier: <strong>Control-click Jape</strong> in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again.',
       'On macOS 15 or later: open Jape once, then go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.',
+    ],
+    android: [
+      'Open the downloaded <strong>.apk</strong> from your notifications or the Downloads app.',
+      'If Android asks, allow your browser to <strong>install unknown apps</strong>, then go back.',
+      'Tap <strong>Install</strong>. (Jape will also be on Google Play soon.)',
     ],
     windows: [
       'Run the downloaded <strong>.exe</strong> installer.',
@@ -468,7 +473,7 @@
         label.textContent = f.platform === 'android' ? 'Download for Android' : `Download for ${fileLabel(f)}`;
         wireFile(btn, f);
         if (rec.unsureArch) metaParts.push(f.arch === 'arm64' ? 'For Macs with Apple Silicon' : 'For Intel Macs');
-        metaParts.push(`Version ${manifest.version}`, fmtSize(f.size), `.${f.kind}`);
+        metaParts.push(`Version ${f.version || manifest.version}`, fmtSize(f.size), `.${f.kind}`);
       } else if (rec.type === 'choose') {
         const [arm, intel] = rec.files;
         label.textContent = 'Download for Apple Silicon';
@@ -507,7 +512,7 @@
         btn.href = DOWNLOAD_PAGE;
       }
 
-      if (dev.os === 'android' && !ANDROID.playStoreUrl && !cta.querySelector('button')) {
+      if (dev.os === 'android' && rec.type !== 'file' && !ANDROID.playStoreUrl && !cta.querySelector('button')) {
         const share = h('button', { class: 'btn btn-secondary btn-lg', type: 'button' }, 'Send link to my computer');
         share.addEventListener('click', () => shareLink(share));
         cta.append(share);
@@ -522,9 +527,13 @@
     const status = $('[data-android-status]');
     if (!status) return;
     const actions = $('[data-android-actions]');
-    status.textContent = ANDROID.playStoreUrl ? 'Available on Google Play' : 'Coming soon to Google Play';
-    status.classList.toggle('live', !!ANDROID.playStoreUrl);
-    actions.replaceChildren(playBadge());
+    const apk = manifest && !manifest.sample && manifest.files.find((f) => f.platform === 'android');
+    status.textContent = ANDROID.playStoreUrl ? 'Available on Google Play' : apk ? `Available now as an APK · ${fmtSize(apk.size)}` : 'Coming soon to Google Play';
+    status.classList.toggle('live', !!(ANDROID.playStoreUrl || apk));
+    const kids = [];
+    if (apk) kids.push(h('a', { class: 'btn btn-primary btn-lg', href: fileUrl(apk), download: true }, icon('i-download'), 'Download APK'));
+    kids.push(playBadge());
+    actions.replaceChildren(...kids);
 
     if (ANDROID.screenshot) {
       const img = new Image();
@@ -590,10 +599,11 @@
       const pill = $('.status', card);
       const files = manifest ? manifest.files.filter((f) => f.platform === p) : [];
       if (p === 'ios') continue; // always "Not available yet" (static)
-      if (p === 'android') { // Google Play only
-        pill.textContent = ANDROID.playStoreUrl ? 'On Google Play' : 'Coming soon';
-        pill.classList.toggle('live', !!ANDROID.playStoreUrl);
-        list.replaceChildren(playBadge());
+      if (p === 'android') { // the APK (when listed) and the Google Play badge
+        const live = !!ANDROID.playStoreUrl || files.length > 0;
+        pill.textContent = live ? 'Available' : 'Coming soon';
+        pill.classList.toggle('live', live);
+        list.replaceChildren(...files.map((f) => fileRow(f, sample)), h('div', { style: 'margin-top:14px' }, playBadge()));
         continue;
       }
       if (files.length) {
@@ -634,7 +644,7 @@
     };
     if (rec.type === 'file') {
       title = `Jape for ${fileLabel(rec.file)}`;
-      text = [`Version ${manifest.version}`, fmtSize(rec.file.size), KIND_NAMES[rec.file.kind]].filter(Boolean).join(' · ');
+      text = [`Version ${rec.file.version || manifest.version}`, fmtSize(rec.file.size), KIND_NAMES[rec.file.kind]].filter(Boolean).join(' · ');
       if (rec.unsureArch) text += rec.file.arch === 'arm64' ? '. This build is for Macs with Apple Silicon.' : '. This build is for Intel Macs.';
       actions.push(btnFor(rec.file));
     } else if (rec.type === 'choose') {
@@ -657,7 +667,7 @@
     } else {
       return; // unknown device: just show every platform
     }
-    if (dev.os === 'android' && !ANDROID.playStoreUrl) {
+    if (dev.os === 'android' && rec.type !== 'file' && !ANDROID.playStoreUrl) {
       const share = h('button', { class: 'btn btn-secondary btn-lg', type: 'button' }, 'Send link to my computer');
       share.addEventListener('click', () => shareLink(share));
       actions.push(share);
